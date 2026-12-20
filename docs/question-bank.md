@@ -47,7 +47,7 @@ La règle est écrite une fois, dans le domaine (`mayLinkNotion`, `misleveledLin
 - **`db:copy-bank`** ne copie rien si un lien qu'il s'apprête à écrire sur `main` contredit la règle, jugée sur
   les niveaux de `main` ([README de l'API](../apps/api/README.md)).
 
-Le rapport `pnpm question-levels` liste les liens de niveaux différents d'une branche
+Le rapport `pnpm question-levels:main` (ou `:dev`) liste les liens de niveaux différents d'une branche
 ([scripts](../scripts/README.md#les-niveaux-des-questions-et-de-leurs-notions)).
 
 ## Le statut d'une question

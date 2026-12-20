@@ -3,7 +3,7 @@
  * (docs/question-workshop.md), with their notions and the reason, after the count of questions
  * by status.
  *
- *   pnpm refused-questions [--limit n]        (dev)
+ *   pnpm refused-questions:dev [--limit n]    (dev)
  *   pnpm refused-questions:main [--limit n]   (main, where the workshop writes)
  *
  * Only the verdict writes `refused`, and a refused question stays in the bank. A question has no

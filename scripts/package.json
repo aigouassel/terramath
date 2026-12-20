@@ -8,11 +8,11 @@
     "check:css-vars": "node src/check-css-vars.ts",
     "sample-titles": "node src/sample-titles.ts",
     "refused-sheets:dev": "tsx --env-file=../apps/api/.env src/workshop/refused-sheets.ts",
-    "refused-sheets:main": "DB_TARGET=main pnpm refused-sheets",
+    "refused-sheets:main": "DB_TARGET=main pnpm refused-sheets:dev",
     "refused-questions:dev": "tsx --env-file=../apps/api/.env src/workshop/refused-questions.ts",
-    "refused-questions:main": "DB_TARGET=main pnpm refused-questions",
+    "refused-questions:main": "DB_TARGET=main pnpm refused-questions:dev",
     "question-levels:dev": "tsx --env-file=../apps/api/.env src/workshop/question-levels.ts",
-    "question-levels:main": "DB_TARGET=main pnpm question-levels"
+    "question-levels:main": "DB_TARGET=main pnpm question-levels:dev"
   },
   "dependencies": {
     "@terramath/db": "workspace:*",

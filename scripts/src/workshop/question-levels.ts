@@ -3,7 +3,7 @@
  * notion of a question is at its level), grouped by domain, with a total. Exits with 1 when there
  * is any, 0 otherwise.
  *
- *   pnpm question-levels        (dev)
+ *   pnpm question-levels:dev    (dev)
  *   pnpm question-levels:main   (main, where the workshop writes)
  *
  * Read-only: the links come from the workshop repository, the rule from the domain.
