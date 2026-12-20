@@ -68,7 +68,7 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 - **Ce qui remet une question `refused` en `pending`** : rien, automatiquement. Un refus est définitif, quel
   que soit son motif, y compris quand il porte sur le niveau. Seuls sa [révision](#réviser-une-question) ou son
   [déplacement](#changer-une-question-de-niveau), décidés à part (par exemple pour les refus
-  [`Contournable :`](question-workshop.md#la-règle-de-nécessité)), peuvent la remettre en attente.
+  [`Contournable :`](question-workshop.md#le-motif-contournable-)), peuvent la remettre en attente.
 - **Ce qui écrit `pending` sans vérifier ensuite** : un tirage dont aucun brouillon n'a passé la vérification
   y laisse le dernier. C'est la tâche de vérification de l'atelier qui tranche.
 - **Ce qui remet en `pending` une question de n'importe quel statut** : sa [révision](#réviser-une-question),
@@ -88,9 +88,9 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 ## Réviser une question
 
 Une question se **révise** quand sa formulation est en cause, pas sa notion : la tâche de vérification l'a
-refusée parce qu'un chemin plus simple contourne la notion qu'elle travaille (motif commençant par
-`Contournable :`), ou une question écrite à la main gagne à être reformulée. La révision
-(`reviseQuestion`, `packages/domain/src/quiz/usecases/revise-question.ts`) :
+refusée parce qu'un chemin plus simple contourne la notion qu'elle travaille (motif
+[`Contournable :`](question-workshop.md#le-motif-contournable-)), ou une question écrite à la main gagne à être
+reformulée. La révision (`reviseQuestion`, `packages/domain/src/quiz/usecases/revise-question.ts`) :
 
 - **remplace** l'énoncé, la solution et l'explication, aucun des trois vide ;
 - **remet la question en `pending`**, quel que soit son statut : la nouvelle formulation n'a pas été vérifiée,

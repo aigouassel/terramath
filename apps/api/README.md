@@ -87,8 +87,8 @@ remet en `pending` : la tâche de vérification de l'atelier les jugera à nouve
 identifiant, leur niveau, leur domaine, leurs notions et leurs verdicts. La règle :
 [Réviser une question](../../docs/question-bank.md#réviser-une-question).
 
-**Quand** : après un refus dont le motif commence par `Contournable :` (un chemin plus simple contourne la
-notion de la question), ou pour reformuler une question écrite à la main.
+**Quand** : après un refus au motif [`Contournable :`](../../docs/question-workshop.md#le-motif-contournable-),
+ou pour reformuler une question écrite à la main.
 
 **Le fichier** est un tableau JSON, le contenu en français, stocké tel quel :
 

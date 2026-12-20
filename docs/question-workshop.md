@@ -106,8 +106,8 @@ pas son prompt :
   n'est pas réécrite à l'identique. Son motif est donné à la tâche de rédaction par le brief (`refusals`).
 - **Un motif n'a aucun effet propre** : quel qu'il soit, même s'il conteste le niveau, la question reste
   refusée à son niveau. Rien ne la reclasse ni ne la remet en attente d'elle-même.
-- **Une question refusée parce qu'elle se contourne** (motif `Contournable : …`) se corrige à la main : sa
-  [révision](question-bank.md#réviser-une-question) lui donne une nouvelle formulation et la remet en `pending`.
+- **Une question refusée parce qu'elle se contourne** se corrige à la main : voir
+  [le motif `Contournable :`](#le-motif-contournable-).
 
 ## La règle de nécessité
 
@@ -121,9 +121,36 @@ cette notion.
   notion.
 - **La rédaction** choisit des notions que sa question rend nécessaires, ou les impose dans l'énoncé.
 - **La vérification** refuse une question qu'un chemin nettement plus simple résout sans ses notions, quand
-  l'énoncé n'impose aucune méthode. Son motif commence alors exactement par `Contournable :`, suivi du chemin
-  plus simple. Ce préfixe n'a aucun effet côté fonction : il sert à retrouver ces refus, pour réécrire leur
-  énoncé plus tard.
+  l'énoncé n'impose aucune méthode, avec le motif [`Contournable :`](#le-motif-contournable-).
+
+### Le motif `Contournable :`
+
+**Ce que c'est** : un préfixe de texte au début du motif d'un refus. Ni un statut, ni un champ, ni un code :
+la question est `refused` comme toute autre, seul son motif (texte libre) commence par ces mots. La tâche de
+vérification l'écrit quand deux conditions sont réunies :
+
+1. un chemin **nettement plus simple** atteint la réponse sans les notions de la question ;
+2. l'énoncé n'**impose** aucune méthode.
+
+Le motif nomme ensuite ce chemin, en une ou deux phrases :
+
+> `Contournable : l'intégrande a une primitive élémentaire, $\int_0^1 \frac{dx}{1+x^2} = \arctan 1$, sans théorème des résidus.`
+
+Avec « À l'aide du théorème des résidus, calculer… », la même question n'est pas contournable.
+
+**À quoi il sert** : retrouver ces refus pour les corriger. Une question contournable n'est pas fausse, ses
+mathématiques tiennent ; c'est son énoncé qui ne fait pas travailler sa notion. Elle se
+[révise](question-bank.md#réviser-une-question) (imposer la méthode, ou choisir un cas où la notion devient
+nécessaire), ce qui la remet en `pending`. Le compte rendu de la tâche de vérification dit combien de ses
+refus portent ce motif.
+
+**Ce que la fonction en fait : rien.** Aucune logique ne lit le préfixe, et aucun refus ne se corrige de
+lui-même : un motif qui déclenchait une action, l'ancien reclassement d'une question à un autre niveau,
+recréait les incohérences entre une question et ses notions.
+
+**La limite** : tout repose sur le prompt de vérification, qui demande le préfixe exact. Une variante
+(« contournable — ») échappe à une recherche stricte. Le jour où ce tri compte davantage, un champ du verdict,
+validé par le schéma de `POST /pending/:id/verdict`, le rendrait sûr.
 
 ## Les tâches
 
