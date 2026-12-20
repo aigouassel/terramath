@@ -16,6 +16,7 @@ src/account/           clé Anthropic, profil, consommation ; le type Keyring
 src/quiz/              banque, quiz, génération, tirage d'un exercice, tutorat ; écritures de la banque (bank.ts), contrôle des liens de référence (url-loads.ts), titres des quiz (title.ts)
 src/study/             notions, fiches (lectures publiques et atelier de fiches), étudiant
 drizzle/               les migrations SQL et leur journal
+sql/                   les scripts SQL à lancer à la main (le compte de test de dev)
 ```
 
 ## Ce qu'il exporte
@@ -53,6 +54,22 @@ pnpm --filter @terramath/db studio         # Drizzle Studio
   [README de l'API](../../apps/api/README.md#base-de-données).
 - Une migration générée peut se compléter à la main, quand il faut dire ce que valent les lignes déjà là
   (`0018_question_status.sql`).
+
+## Le compte de test de dev
+
+Les tests d'intégration de l'API agissent au nom de `dev@terramath.local`, un utilisateur de Neon Auth sur la
+branche `dev`. `main` ne l'a pas : une [réinitialisation de dev depuis
+main](../../apps/api/README.md#remettre-dev-à-jour-depuis-main) l'efface. Pour le recréer :
+
+```zsh
+pnpm --filter @terramath/db dev-test-account
+```
+
+- La commande lance `sql/dev-test-account.sql` avec `psql`, toujours sur `DATABASE_URL` (`dev`) : jamais sur
+  `main`. Elle est idempotente, et affiche l'identifiant du compte.
+- **Seule la ligne `neon_auth."user"` est créée** : c'est tout ce que lisent les tests. Neon Auth hache
+  lui-même les mots de passe, aucun SQL ne peut en poser un : le compte ne sert pas à se connecter par mot
+  de passe.
 
 ## Tests
 

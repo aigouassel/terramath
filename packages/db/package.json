@@ -15,7 +15,8 @@
     "generate": "drizzle-kit generate",
     "migrate": "tsx --env-file=../../apps/api/.env src/check-neon-auth.ts && drizzle-kit migrate",
     "migrate:main": "DB_TARGET=main pnpm migrate",
-    "studio": "drizzle-kit studio"
+    "studio": "drizzle-kit studio",
+    "dev-test-account": "node --env-file=../../apps/api/.env -e \"require('node:child_process').execFileSync('psql', [process.env.DATABASE_URL, '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', 'sql/dev-test-account.sql'], { stdio: 'inherit' })\""
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",

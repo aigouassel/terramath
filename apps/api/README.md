@@ -35,7 +35,7 @@ pnpm --filter @terramath/api db:seed toi@exemple.fr   # 3 quiz d'exemple, après
 | `NEON_AUTH_URL` | l'URL Neon Auth de la même branche |
 | `BYOK_MASTER_KEYS` | les clés maîtresses qui chiffrent les clés Anthropic ([Comptes](../../docs/accounts.md#clé-api-anthropic-byok)) |
 | `MAIN_DATABASE_URL` | URL directe de la branche `main`, pour les commandes `:main` et `db:copy-bank` ; jamais commitée |
-| `DEV_TEST_PASSWORD` | le mot de passe du compte de test |
+| `DEV_TEST_PASSWORD` | le mot de passe du compte de test, s'il a été créé par inscription ; aucun code ne le lit, et le compte que recrée `dev-test-account` n'en a pas |
 | `PORT` | 8787 par défaut |
 
 ## Base de données
@@ -153,6 +153,8 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
    n'existe que sur `dev` est perdu : questions non copiées, mais aussi comptes, quiz et séances de test.
 2. La réinitialisation.
 3. `db:migrate` : une migration appliquée seulement sur `dev` a disparu avec le reste.
+4. `pnpm --filter @terramath/db dev-test-account` : le compte de test des tests d'intégration, que `main` n'a
+   pas ([packages/db](../../packages/db/README.md#le-compte-de-test-de-dev)).
 
 `main` ne se réinitialise jamais.
 
@@ -188,8 +190,9 @@ pnpm test --project api:int    # contre la branche dev
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et de déplacement, et du graphe réel, liens vers les notions que copie `db:copy-bank` (et leurs niveaux). | aucun (clés générées en test) |
 | `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches ; la révision et le déplacement d'une question. | `apps/api/.env` (branche `dev`) et le compte de test |
 
-- **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
-  (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.
+- **Compte de test** de la branche `dev` : `dev@terramath.local`, un utilisateur de Neon Auth. Une
+  réinitialisation de `dev` l'efface : `pnpm --filter @terramath/db dev-test-account` le recrée
+  ([packages/db](../../packages/db/README.md#le-compte-de-test-de-dev)).
 - Chaque test d'intégration s'exécute dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont
   remplacés par des faux, et la clé maîtresse par une clé jetable.
