@@ -176,7 +176,7 @@ que `main` ne connaît pas arrête toute la copie, sans rien écrire : lancer d'
 
 ### Comment elle est faite
 
-`/carte` est publique, comme `/citron`. Elle lit `GET /api/notions` (sans compte, `Cache-Control: public, max-age=300`) : les notions triées par slug et les liens par (`from`, `to`), pour que le même graphe arrive toujours dans le même ordre et se dispose toujours de la même façon.
+`/carte` est publique. Elle lit `GET /api/notions` (sans compte, `Cache-Control: public, max-age=300`) : les notions triées par slug et les liens par (`from`, `to`), pour que le même graphe arrive toujours dans le même ordre et se dispose toujours de la même façon.
 
 - **Le composant** est `TerraMap`, dans le DS (`packages/ui/src/components/TerraMap/`), générique : des groupes, des nœuds, des arêtes. `apps/web/src/pages/NotionMapPage.tsx` fait la correspondance : domaine → zone nommée par une étiquette, notion → point, prérequis → chemin en pointillés avec une pointe à mi-chemin, « à explorer » → le même chemin, sans pointe. Elle donne aussi à chaque domaine sa légende (son nombre de notions) et à chaque notion sa fiche (`placeOf` : son niveau et le lien vers `/notions/:slug`), ouverte au survol dès la vue Région ou au clic.
 - **La disposition** (`layout.ts`) est calculée dans le navigateur avec d3-force, sans hasard : une simulation rapproche les domaines très liés, puis ils sont rangés dans une **grille** de cases toutes de la même taille (celle du plus grand domaine), trois rangées de cinq pour une carte à l'italienne ; enfin les notions sont placées dans leur case, sa marge laissée libre pour le nom du domaine. Une fois par chargement ; un filtre ne relance pas le calcul.

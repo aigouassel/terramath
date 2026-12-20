@@ -115,7 +115,7 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 
 - Chaque `id` est celui du **titre** visé (pas de sa section) : au clic, la page défile jusqu'à lui (sans animation avec `prefers-reduced-motion`), l'ancre passe dans l'URL sans nouvelle entrée d'historique (`history.state` est conservé pour le routeur), et le focus va sur le titre.
 - Le titre en cours suit le défilement : le dernier passé au-dessus du premier quart de la fenêtre, ou le dernier de tous en bas de page. `activeId` l'impose (stories).
-- `SectionTitle` et le titre de `ReferenceList` prennent un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord. `ReferenceList` accepte un `headingId` pour figurer au sommaire. Quand la liste est une section de la page (« Pour aller plus loin » sur `/citron`), `placement="page"` lui donne un `SectionTitle`, à la taille des autres intertitres.
+- `SectionTitle` et le titre de `ReferenceList` prennent un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord. `ReferenceList` accepte un `headingId` pour figurer au sommaire. Quand la liste est une section de la page (« Pour aller plus loin » sur la page du citron), `placement="page"` lui donne un `SectionTitle`, à la taille des autres intertitres.
 
 Fermé, le panneau est seulement transparent : ses liens restent focusables, et y entrer avec Tab l'ouvre.
 

@@ -69,9 +69,12 @@ Le logo dessine donc, rectangle après rectangle, l'intégrale qui donne le volu
 
 $$V = \int_{-\ell}^{\ell} \pi\,\Big(\sqrt{r^2 - x^2} - a\Big)^2\,dx$$
 
-## La page `/citron`
+## La page du citron
 
-`/citron` présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis,
+La page n'est plus proposée ([#123](https://github.com/aigouassel/terramath/issues/123)) : aucune route ne la
+sert, et l'adresse `/citron` redirige vers l'accueil. Son code reste dans le dépôt, prêt à être rebranché.
+
+Elle présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis,
 volume, courbure totale (Gauss-Bonnet), ombilics et topologie. Chaque énoncé est encadré, sa preuve repliée.
 
 - **Code** : `apps/web/src/pages/lemon/`. Sections, énoncés et preuves sont des composants du design system

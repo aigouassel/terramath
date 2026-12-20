@@ -6,7 +6,7 @@ import {
   IconButton,
   LinkButton,
 } from "@terramath/ui";
-import { CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
+import { CircleUserRound, LogOut, Settings } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { signInPath } from "./returnPath.ts";
 import { useCurrentUser } from "./useCurrentUser.ts";
@@ -72,9 +72,6 @@ export function UserMenu({ signUp = false }: Props) {
           <DropdownSeparator />
           <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
-          </DropdownItem>
-          <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
-            Le citron
           </DropdownItem>
           <DropdownSeparator />
           <DropdownItem

@@ -30,7 +30,6 @@ Ce fichier est la vue d'ensemble. Le fonctionnement de chaque partie est décrit
 | `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres en voient les questions et les solutions. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
 | `/parametres/…` | connecté | Les paramètres, une adresse par section : Profil, Carte, Compte, Consommation. |
-| `/citron` | tous | Le citron comme objet mathématique. |
 
 ## La documentation
 
@@ -52,7 +51,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | Les tâches Claude qui rendent l'avancement des fiches et des exercices, par niveau et par domaine | [Atelier d'avancement](docs/progress-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
 | La couleur des domaines | [Tags de domaine](docs/domain-tags.md) |
-| Le citron, et sa page | [Le citron, objet mathématique](docs/citron-mathematique.md) |
+| Le citron, et sa page (plus proposée) | [Le citron, objet mathématique](docs/citron-mathematique.md) |
 | Le domaine, ses contextes, les adaptateurs | [Architecture](docs/architecture.md) |
 | Render, la CI, livrer une version | [Déploiement](docs/deployment.md) |
 | Ce qui est fait, ce qui vient, ce qui est mis de côté | [Feuille de route](docs/roadmap.md), [Idées](docs/ideas.md) |

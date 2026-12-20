@@ -24,7 +24,6 @@ import { UserMenu } from './auth/UserMenu.tsx';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { DomainPage } from './pages/DomainPage.tsx';
 import { DomainsPage } from './pages/DomainsPage.tsx';
-import { LemonPage } from './pages/lemon/LemonPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { ExercisePage } from './pages/ExercisePage.tsx';
@@ -82,11 +81,9 @@ export function App() {
       pathname === '/decouverte' ||
       pathname.startsWith('/decouverte/'));
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
-  // also finds the map and the exercises there. A visitor finds the map, the exercises and the
-  // lemon page there on the public pages; a signed-in user finds the lemon page in the account
-  // menu.
+  // also finds the map and the exercises there; a visitor, on the public pages.
   const publicPage =
-    ['/', '/citron', '/carte', '/bibliotheque', '/exercices', '/quiz'].includes(pathname) ||
+    ['/', '/carte', '/bibliotheque', '/exercices', '/quiz'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
     pathname.startsWith('/exercice/') ||
     pathname.startsWith('/notions/');
@@ -134,15 +131,6 @@ export function App() {
                 current={pathname === '/exercices' || pathname === '/quiz'}
               >
                 Les exercices
-              </Link>
-            )}
-            {showVisitorNav && (
-              <Link
-                variant="nav"
-                href="/citron"
-                current={pathname === '/citron'}
-              >
-                Le citron
               </Link>
             )}
           </>
@@ -198,8 +186,8 @@ export function App() {
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryDrawPage />} />
         <Route path="/decouverte/:slug" element={<DiscoveryPage />} />
-        {/* The lemon as a mathematical object: open to everyone. */}
-        <Route path="/citron" element={<LemonPage />} />
+        {/* The lemon page is no longer offered (its code stays, unrouted): old links lead home. */}
+        <Route path="/citron" element={<Navigate to="/" replace />} />
         {/* The notions and their links, as a map: open to everyone. */}
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />

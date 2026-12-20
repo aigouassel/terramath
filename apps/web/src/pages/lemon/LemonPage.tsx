@@ -53,6 +53,7 @@ const FAMILY = [
   },
 ];
 
+/** The lemon as a mathematical object. Kept in the code but no longer routed: "/citron" leads home. */
 export function LemonPage() {
   const visitor = useCurrentUser().current.kind === "visitor";
   return (

@@ -6,7 +6,7 @@ jamais ce qu'il a coûté à son auteur.
 
 ## Parcours
 
-1. Depuis la page Exercices ou la page du citron, un lien vers le mode découverte mène à `/decouverte`, qui tire un quiz prêt
+1. Depuis la page Exercices, un lien vers le mode découverte mène à `/decouverte`, qui tire un quiz prêt
    au hasard puis remplace l'adresse par `/decouverte/:slug` (le titre du quiz en minuscules et tirets) :
    on peut la partager, elle rouvre le même quiz. La page est aussi ouverte aux utilisateurs connectés : sur
    l'onglet [Quiz](quiz.md#les-pages) de la page Exercices, une phrase la leur propose, en retrait sous
