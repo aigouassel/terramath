@@ -1,4 +1,4 @@
-import type { Domain, NotionDetail, NotionNode } from '@terramath/sdk';
+import type { NotionDetail, NotionNode, SheetKind } from '@terramath/sdk';
 import {
   Banner,
   Breadcrumb,
@@ -11,7 +11,6 @@ import {
   Page,
   PageTitle,
   Prose,
-  Section,
   SegmentedControl,
   Spinner,
   Tag,
@@ -34,9 +33,9 @@ import { domainTone } from '../quiz/domainColors.ts';
 import styles from './NotionPage.module.css';
 
 /**
- * The page of a notion (/notions/:slug), open to everyone, and the only page about it: its course
- * sheet (the method in a second tab), with its place in the graph in a panel beside it. A notion
- * without a sheet shows that place as the whole page.
+ * The page of a notion (/notions/:slug), open to everyone, and the only page about it: three tabs,
+ * its course sheet, its method sheet and its exercises, with its place in the graph in a panel
+ * beside them. The tabs are always there; one with nothing to show yet says it is coming.
  */
 export function NotionPage() {
   const { slug = '' } = useParams();
@@ -78,10 +77,9 @@ export function NotionPage() {
     );
   }
 
-  const { notion, sheets } = state.data;
-  // The course sheet by default; ?fiche=methode shows the method. A notion with one sheet shows it.
-  const wanted = params.get('fiche') === METHOD_PARAM ? 'method' : 'course';
-  const sheet = sheets.find((s) => s.kind === wanted) ?? sheets[0];
+  const { notion, sheets, exercises } = state.data;
+  const tab = tabFrom(params);
+  const sheet = tab === 'exercises' ? undefined : sheets.find((s) => s.kind === tab);
   return (
     <Page width="wider">
       <Breadcrumb items={notionBreadcrumb(notion)} />
@@ -103,41 +101,61 @@ export function NotionPage() {
         </LinkButton>
       </div>
 
-      {sheet ? (
-        // With a sheet: the sheet is the page, and the notion's place in the graph stays beside it.
-        <div className={styles.layout}>
-          <div className={styles.sheet}>
-            {sheets.length > 1 && (
-              <SegmentedControl
-                aria-label="Fiche"
-                options={sheets.map((s) => ({ value: s.kind, label: SHEET_KIND_LABELS[s.kind] }))}
-                value={sheet.kind}
-                onChange={(kind) => setParams(kind === 'method' ? { fiche: METHOD_PARAM } : {}, { replace: true })}
-              />
-            )}
+      {/* The tab is the page, and the notion's place in the graph stays beside it. */}
+      <div className={styles.layout}>
+        <div className={styles.sheet}>
+          <SegmentedControl
+            aria-label="Contenu de la notion"
+            options={TABS.map((value) => ({ value, label: TAB_LABELS[value] }))}
+            value={tab}
+            onChange={(next) => setParams(tabParams(next), { replace: true })}
+          />
+          {tab === 'exercises' ? (
+            <Exercises notion={notion} exercises={exercises} />
+          ) : sheet ? (
             <SheetContent key={sheet.id} id={sheet.id} />
-            <Exercises notion={state.data.notion} exercises={state.data.exercises} />
-          </div>
-          <InTheGraphCard data={state.data} />
+          ) : (
+            <Coming>{SHEET_COMING[tab]}</Coming>
+          )}
         </div>
-      ) : (
-        // Without one (most notions, for now): its place in the graph is the page.
-        <>
-          <Prose>
-            <p>Pas encore de fiche pour cette notion.</p>
-          </Prose>
-          <div className={styles.columns}>
-            <InTheGraph data={state.data} />
-          </div>
-          <Exercises notion={state.data.notion} exercises={state.data.exercises} />
-        </>
-      )}
+        <InTheGraphCard data={state.data} />
+      </div>
     </Page>
   );
 }
 
-/** The anchor of the exercises, which the panel beside a sheet links to. */
-const EXERCISES_ID = 'exercices';
+/** The tabs of the page: the two sheets, then the exercises. */
+type Tab = SheetKind | 'exercises';
+const TABS: readonly Tab[] = ['course', 'method', 'exercises'];
+const TAB_LABELS: Record<Tab, string> = { ...SHEET_KIND_LABELS, exercises: 'Exercices' };
+
+/** The tab in the address: `?fiche=methode`, `?fiche=exercices`; without it, the course. */
+const TAB_PARAMS: Record<Exclude<Tab, 'course'>, string> = { method: 'methode', exercises: 'exercices' };
+
+function tabFrom(params: URLSearchParams): Tab {
+  const value = params.get('fiche');
+  if (value === TAB_PARAMS.method) return 'method';
+  if (value === TAB_PARAMS.exercises) return 'exercises';
+  return 'course';
+}
+
+function tabParams(tab: Tab): Record<string, string> {
+  return tab === 'course' ? {} : { fiche: TAB_PARAMS[tab] };
+}
+
+/** What a tab says while its content does not exist yet. */
+const SHEET_COMING: Record<SheetKind, string> = {
+  course: 'Le cours arrivera prochainement.',
+  method: 'La méthode arrivera prochainement.',
+};
+
+function Coming({ children }: { children: string }) {
+  return (
+    <Prose>
+      <p>{children}</p>
+    </Prose>
+  );
+}
 
 const exerciseCount = (n: number) => `${n} exercice${n > 1 ? 's' : ''}`;
 
@@ -150,16 +168,15 @@ const EXERCISE_COLUMNS: DataTableColumn<NotionExercise>[] = [
 ];
 
 /**
- * The exercises that touch the notion (verified bank questions), one statement per row; the row
- * leads to the exercise's page, where its solution is. Under them, drawing a new one.
+ * The exercises tab: the exercises that touch the notion (verified bank questions), one statement
+ * per row; the row leads to the exercise's page, where its solution is. Under them, drawing a new
+ * one, which Claude writes, so it works even before the first exercise.
  */
 function Exercises({ notion, exercises }: { notion: NotionNode; exercises: NotionExercise[] }) {
   return (
-    <Section variant="default" id={EXERCISES_ID} title="Exercices">
+    <>
       {exercises.length === 0 ? (
-        <Prose>
-          <p>Aucun exercice ne porte encore sur cette notion.</p>
-        </Prose>
+        <Coming>Les exercices arriveront prochainement.</Coming>
       ) : (
         <DataTable
           caption="Exercices de la notion"
@@ -171,12 +188,9 @@ function Exercises({ notion, exercises }: { notion: NotionNode; exercises: Notio
         />
       )}
       <DrawExercise on={{ kind: "notion", notion }} />
-    </Section>
+    </>
   );
 }
-
-/** `?fiche=methode`: the method sheet; without it, the course. */
-const METHOD_PARAM = 'methode';
 
 /** The map opened on the notion's domain, with the focus on the notion (its neighbours). */
 function onTheMap(notion: NotionNode): URLSearchParams {
@@ -190,40 +204,8 @@ function onTheMap(notion: NotionNode): URLSearchParams {
 }
 
 /**
- * Where the notion sits in the graph: what it needs, what it leads to, what is nearby, and how
- * many questions touch it. A column beside a sheet; three columns when it is the whole page.
- */
-function InTheGraph({ data }: { data: NotionDetail }) {
-  const { notion, prerequisites, leadsTo, related } = data;
-  return (
-    <>
-      <Section variant="default" title="Prérequis">
-        <NotionList
-          notions={prerequisites}
-          home={notion.domain}
-          empty="Aucun prérequis : c'est un point de départ."
-        />
-      </Section>
-      <Section variant="default" title="Mène à">
-        <NotionList
-          notions={leadsTo}
-          home={notion.domain}
-          empty="Aucune notion de la carte ne s'appuie encore sur elle."
-        />
-      </Section>
-      <Section variant="default" title="À explorer">
-        <NotionList
-          notions={related}
-          home={notion.domain}
-          empty="Rien d'autre à explorer autour d'elle pour l'instant."
-        />
-      </Section>
-    </>
-  );
-}
-
-/**
- * The same, beside a sheet: one compact card. Each group is a small label over plain links; an
+ * Where the notion sits in the graph, beside the tabs: what it needs, what it leads to, what is
+ * nearby, and how many exercises touch it. One compact card. Each group is a small label over plain links; an
  * empty group is left out, and a notion's level or domain shows only when it is not this one's.
  */
 function InTheGraphCard({ data }: { data: NotionDetail }) {
@@ -258,43 +240,9 @@ function InTheGraphCard({ data }: { data: NotionDetail }) {
         {exercises.length === 0 ? (
           'Aucun exercice pour l\'instant.'
         ) : (
-          <Link href={`#${EXERCISES_ID}`}>{exerciseCount(exercises.length)}</Link>
+          <Link href={`?${new URLSearchParams(tabParams('exercises'))}`}>{exerciseCount(exercises.length)}</Link>
         )}
       </p>
     </Card>
-  );
-}
-
-/** Links to other notions, with their level, and their domain when it is not this notion's; a sentence when there is none. */
-function NotionList({
-  notions,
-  home,
-  empty,
-}: {
-  notions: NotionNode[];
-  home: Domain;
-  empty: string;
-}) {
-  if (notions.length === 0) {
-    return (
-      <Prose>
-        <p>{empty}</p>
-      </Prose>
-    );
-  }
-  return (
-    <ul className={styles.list}>
-      {notions.map((n) => (
-        <li key={n.slug} className={styles.item}>
-          <Link href={`/notions/${n.slug}`} variant="reference">
-            {n.title}
-          </Link>
-          <Tag>{LEVEL_LABELS[n.level]}</Tag>
-          {n.domain !== home && (
-            <Tag tone={domainTone(n.domain)}>{DOMAIN_LABELS[n.domain]}</Tag>
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -56,12 +56,12 @@ les notions triées par titre. `404 { "error": "exercise_not_found" }` pour une 
 identifiant mal formé, ou une question qui n'est pas vérifiée : c'est `readExercise`
 (`packages/domain/src/quiz/usecases/read-exercise.ts`) qui en décide, pas la requête.
 
-On y arrive depuis la section « Exercices » de la page d'une notion ; la page Exercices, ci-dessous, y
+On y arrive depuis l'onglet « Exercices » de la page d'une notion ; la page Exercices, ci-dessous, y
 mènera aussi.
 
-### La section « Exercices » de la page d'une notion
+### L'onglet « Exercices » de la page d'une notion
 
-La [page d'une notion](notions.md#la-page-notion) a une section « Exercices » : la liste des exercices
+La [page d'une notion](notions.md#la-page-notion) a un onglet « Exercices », à côté du cours et de la méthode : la liste des exercices
 qui touchent la notion, chacun par son énoncé, dans un tableau comme celui de la bibliothèque, avec leur
 décompte. Chaque ligne mène à la page de l'exercice. Le détail est décrit avec la page de la notion.
 
@@ -104,7 +104,7 @@ autres, qu'une fois vérifié. Une fois vérifié, il rejoint la banque et sert 
 
 ### Depuis la page d'une notion
 
-Sous la liste des exercices de la notion (`apps/web/src/exercises/DrawExercise.tsx`) :
+Dans l'onglet « Exercices » de la notion, sous la liste (`apps/web/src/exercises/DrawExercise.tsx`) :
 
 - **Un étudiant connecté, avec sa clé** voit le bouton « Tirer un exercice », et une phrase qui dit que le
   tirage utilise sa clé et que son coût s'affichera sur place.
