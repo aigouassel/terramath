@@ -80,4 +80,17 @@ export const GROUPS_QUESTIONS: NotionQuestion[] = [
       wp("Théorèmes de Sylow", "question", "Les contraintes sur $n_2$ et l'action par conjugaison sur les sous-groupes de Sylow."),
     ],
   },
+  {
+    notions: ["simple-groups"],
+    level: "M1",
+    domain: "groups",
+    statement: r`Quel est le plus petit indice d'un sous-groupe propre du groupe alterné $\mathfrak{A}_6$, d'ordre $360$ ?`,
+    solution: r`$6$`,
+    explanation: r`Un sous-groupe $H$ d'indice $k \ge 2$ donne, par l'action de $\mathfrak{A}_6$ sur les $k$ classes à gauche, un morphisme non trivial $\mathfrak{A}_6 \to \mathfrak{S}_k$. Son noyau est un sous-groupe distingué propre ; comme $\mathfrak{A}_6$ est simple, il est trivial, et le morphisme est injectif : $360 \le k!$, donc $k \ge 6$ puisque $5! = 120$. L'indice $6$ est atteint par le stabilisateur d'un point, isomorphe à $\mathfrak{A}_5$.`,
+    references: [
+      wp("Groupe alterné", "topic", "Le groupe alterné et sa simplicité pour $n \\ge 5$."),
+      wp("Groupe simple", "question", "Les groupes simples : un morphisme non trivial issu d'un groupe simple est injectif."),
+    ],
+    pending: true,
+  },
 ];

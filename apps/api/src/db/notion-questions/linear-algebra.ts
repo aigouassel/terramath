@@ -80,4 +80,17 @@ export const LINEAR_ALGEBRA_QUESTIONS: NotionQuestion[] = [
       wp("Invariants de similitude", "question", "Deux matrices sont semblables si et seulement si elles ont les mêmes invariants de similitude."),
     ],
   },
+  {
+    notions: ["similarity-invariants"],
+    level: "M1",
+    domain: "linear-algebra",
+    statement: r`Soit $K$ un corps commutatif quelconque, non nécessairement algébriquement clos. Toute matrice $A \in \mathcal{M}_n(K)$ est-elle semblable, dans $\mathcal{M}_n(K)$, à sa transposée $A^\top$ ?`,
+    solution: r`Oui.`,
+    explanation: r`La réduction de Jordan ne s'applique pas ici, faute de polynôme caractéristique scindé. Mais les invariants de similitude de $A$ sont les facteurs invariants de la matrice $XI_n - A$ de $\mathcal{M}_n(K[X])$, et ceux-ci se lisent sur les pgcd $d_k$ de ses mineurs d'ordre $k$. Or $XI_n - A^\top = (XI_n - A)^\top$ a exactement les mêmes mineurs, transposés : $A$ et $A^\top$ ont les mêmes invariants de similitude, donc sont semblables sur $K$.`,
+    references: [
+      wp("Invariants de similitude", "topic", "Définition des invariants de similitude et réduction de Frobenius, valable sur tout corps."),
+      wp("Matrices semblables", "question", "La relation de similitude et ses invariants ; une matrice est toujours semblable à sa transposée."),
+    ],
+    pending: true,
+  },
 ];
