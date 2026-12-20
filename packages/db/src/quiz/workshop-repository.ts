@@ -4,6 +4,7 @@ import type {
   CellCoverage,
   KnownStatement,
   PendingQuestion,
+  QuestionNotionLink,
   QuestionStatusCounts,
   ReferenceAnswer,
   RefusedQuestion,
@@ -66,11 +67,9 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       .orderBy(asc(question.createdAt));
   }
 
-  async unknownNotions(slugs: string[]): Promise<string[]> {
+  async notionLevels(slugs: string[]): Promise<{ slug: string; level: Level }[]> {
     if (slugs.length === 0) return [];
-    const known = await this.db.select({ slug: notion.slug }).from(notion).where(inArray(notion.slug, slugs));
-    const found = new Set(known.map((n) => n.slug));
-    return slugs.filter((slug) => !found.has(slug));
+    return this.db.select({ slug: notion.slug, level: notion.level }).from(notion).where(inArray(notion.slug, slugs));
   }
 
   async addPending(questions: SubmittedQuestion[]): Promise<string[]> {
@@ -151,6 +150,22 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       });
       return true;
     });
+  }
+
+  links(): Promise<QuestionNotionLink[]> {
+    return this.db
+      .select({
+        questionId: question.id,
+        domain: question.domain,
+        status: question.status,
+        questionLevel: question.level,
+        slug: notion.slug,
+        notionLevel: notion.level,
+      })
+      .from(questionNotion)
+      .innerJoin(question, eq(question.id, questionNotion.questionId))
+      .innerJoin(notion, eq(notion.id, questionNotion.notionId))
+      .orderBy(asc(question.domain), asc(question.id), asc(notion.slug));
   }
 
   async countByStatus(): Promise<QuestionStatusCounts> {

@@ -5,7 +5,8 @@ import { GenerationError } from "../entities/generation-error.ts";
 import type { DrawRepository } from "../repositories/draw-repository.ts";
 import type { Draft, DrawNotion, QuestionWriter } from "../types.ts";
 import { canDrawOn, pickDrawNotion } from "../entities/pick-draw-notion.ts";
-import { runDraw, startDomainDraw, startDraw } from "../usecases/draw-exercise.ts";
+import { NotionLevelMismatch } from "../entities/notion-level.ts";
+import { drawnOn, runDraw, startDomainDraw, startDraw } from "../usecases/draw-exercise.ts";
 import { MAX_ATTEMPTS } from "../usecases/generate-questions.ts";
 
 /* Drawing an exercise, with in-memory repositories: what is stored, and in which order. */
@@ -209,5 +210,17 @@ describe("runDraw", () => {
 
     expect(log).toEqual(["usage:d1:0", "fail:internal"]);
     vi.restoreAllMocks();
+  });
+});
+
+describe("drawnOn", () => {
+  const exercise = { domain: "series" as const, statement: "S", solution: "Sol", explanation: "E" };
+
+  it("puts the exercise on its notion when both are at the same level", () => {
+    expect(drawnOn(NOTION, { ...exercise, level: "L1-L2" })).toEqual({ notionId: "n1", question: { ...exercise, level: "L1-L2" } });
+  });
+
+  it("refuses to store an exercise on a notion of another level", () => {
+    expect(() => drawnOn(NOTION, { ...exercise, level: "M1" })).toThrow(NotionLevelMismatch);
   });
 });

@@ -5,6 +5,7 @@ import type {
   CellCoverage,
   KnownStatement,
   PendingQuestion,
+  QuestionNotionLink,
   QuestionStatusCounts,
   ReferenceAnswer,
   RefusedQuestion,
@@ -23,8 +24,8 @@ export interface WorkshopRepository {
   notionsOf(cells: BankCell[]): Promise<(BriefNotion & { questions: number })[]>;
   /** Every statement of these cells, whatever its status. */
   statementsOf(cells: BankCell[]): Promise<KnownStatement[]>;
-  /** Among these slugs, those that name no notion. */
-  unknownNotions(slugs: string[]): Promise<string[]>;
+  /** The level of each of these slugs that names a notion; a slug missing from the result names none. */
+  notionLevels(slugs: string[]): Promise<{ slug: string; level: Level }[]>;
   /** Adds the questions as `pending`, with their references and notions; their ids, in order. */
   addPending(questions: SubmittedQuestion[]): Promise<string[]>;
   /** The pending questions, oldest first, each with its notions (an empty list when it has none). */
@@ -35,6 +36,8 @@ export interface WorkshopRepository {
   settle(questionId: string, verdict: Verdict): Promise<boolean>;
   /** How many questions are at each status, every status present. */
   countByStatus(): Promise<QuestionStatusCounts>;
+  /** Every link between a question and a notion, whatever the status, by domain then question. */
+  links(): Promise<QuestionNotionLink[]>;
   /** The `limit` latest refused questions, most recently written first; only those of `cells` when given. */
   refused(limit: number, cells?: BankCell[]): Promise<RefusedQuestion[]>;
 }

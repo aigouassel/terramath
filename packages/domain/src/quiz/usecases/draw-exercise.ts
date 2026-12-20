@@ -2,8 +2,19 @@ import type { UsageMeter } from "../../account/entities/usage-meter.ts";
 import type { UsageRepository } from "../../account/repositories/usage-repository.ts";
 import type { DrawRepository } from "../repositories/draw-repository.ts";
 import type { Domain, Level } from "../../curriculum.ts";
+import { mayLinkNotion, NotionLevelMismatch } from "../entities/notion-level.ts";
 import { canDrawOn, pickDrawNotion } from "../entities/pick-draw-notion.ts";
-import type { ClassifyFailure, DrawJob, DrawRefusal, DrawView, QuestionWriter, Slot, WritingOutcome } from "../types.ts";
+import type {
+  ClassifyFailure,
+  DrawJob,
+  DrawNotion,
+  DrawnQuestion,
+  DrawRefusal,
+  DrawView,
+  QuestionWriter,
+  Slot,
+  WritingOutcome,
+} from "../types.ts";
 import { writeVerified } from "./generate-questions.ts";
 import { AVOID_PER_SLOT } from "./run-generation.ts";
 
@@ -82,7 +93,7 @@ export async function runDraw(
 
   if (outcome && "verified" in outcome) {
     try {
-      return await draws.complete(drawId, { notionId: notion.id, question: outcome.verified });
+      return await draws.complete(drawId, drawnOn(notion, outcome.verified));
     } catch (e) {
       failure = { reason: e };
     }
@@ -90,7 +101,7 @@ export async function runDraw(
 
   if (outcome && "unverified" in outcome) {
     try {
-      return await draws.fail(drawId, "unverified", { notionId: notion.id, question: { ...slot, ...outcome.unverified } });
+      return await draws.fail(drawId, "unverified", drawnOn(notion, { ...slot, ...outcome.unverified }));
     } catch (e) {
       // The draft is lost, not the draw: it must still leave `generating`.
       console.error(`[draw] ${drawId}: unverified draft not kept in the bank:`, e);
@@ -101,4 +112,13 @@ export async function runDraw(
   const reason = deps.classify(failure?.reason);
   if (reason === "internal") console.error(`[draw] ${drawId} failed:`, failure?.reason);
   await draws.fail(drawId, reason);
+}
+
+/**
+ * The question of a draw, ready to be stored on its notion: only at the notion's level, like any
+ * question linked to a notion (`mayLinkNotion`). Throws `NotionLevelMismatch` otherwise.
+ */
+export function drawnOn(notion: DrawNotion, question: DrawnQuestion["question"]): DrawnQuestion {
+  if (!mayLinkNotion(question.level, notion.level)) throw new NotionLevelMismatch(question.level, notion);
+  return { notionId: notion.id, question };
 }

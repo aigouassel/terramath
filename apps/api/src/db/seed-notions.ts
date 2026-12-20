@@ -5,18 +5,21 @@
  * The branch must have the migrations first (`db:migrate`, `db:migrate:main`).
  *
  * The files are the source of truth. Nothing is written unless the graph is valid (no unknown
- * link, no cycle…) and every mapped question exists on the branch. Then, in one transaction:
+ * link, no cycle…), every mapped question exists on the branch, every notion it is about to link a
+ * question to is at that question's level, and no notion changes level under questions linked to it
+ * at its old level (docs/question-bank.md: each offending pair is listed). Then, in one transaction:
  *   - notions are added, or updated by slug (title, domain, level); never deleted here: a
  *     notion that left the files is only reported, since sheets may come to depend on it;
  *   - links are replaced by those of the files;
  *   - each mapped question gets exactly the notions the files give it.
  * Idempotent: a second run changes nothing.
  */
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { edgesOf, NotionGraph } from "@terramath/domain/study";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
+import { misleveledSeedLinks, strandedByNotionRelevel } from "./notion-levels.ts";
 import { NOTIONS, QUESTION_NOTIONS as MAPPED_BY_ID } from "./notions/index.ts";
 import { notion, notionLink, question, questionNotion } from "@terramath/db/schema";
 
@@ -66,12 +69,46 @@ try {
   };
 
   const questionIds = Object.keys(QUESTION_NOTIONS);
-  const present = new Set(
-    (await db.select({ id: question.id }).from(question).where(inArray(question.id, questionIds))).map((q) => q.id),
+  const present = new Map(
+    (
+      await db
+        .select({ id: question.id, level: question.level, statement: question.statement })
+        .from(question)
+        .where(inArray(question.id, questionIds))
+    ).map((q) => [q.id, q]),
   );
   const missing = questionIds.filter((id) => !present.has(id));
   if (missing.length > 0) {
     console.error(`✗ ${missing.length} mapped question(s) are not on ${target}, nothing written:\n${missing.join("\n")}`);
+    process.exit(1);
+  }
+
+  // Every notion of a question is at its level: the links about to be written, with the levels of the files.
+  const levelInFiles = new Map(NOTIONS.map((n) => [n.slug, n.level]));
+  const misleveled = misleveledSeedLinks(QUESTION_NOTIONS, present, levelInFiles);
+  if (misleveled.length > 0) {
+    console.error(
+      `✗ ${misleveled.length} link(s) would tie a question to a notion of another level, nothing written:\n${misleveled.join("\n")}`,
+    );
+    process.exit(1);
+  }
+  // Nor may a notion change level under the questions linked to it on the branch (the others: rewritten above).
+  const storedLevels = new Map((await db.select({ slug: notion.slug, level: notion.level }).from(notion)).map((n) => [n.slug, n.level]));
+  const moving = NOTIONS.filter((n) => storedLevels.has(n.slug) && storedLevels.get(n.slug) !== n.level).map((n) => n.slug);
+  const linkedToMoving =
+    moving.length === 0
+      ? []
+      : await db
+          .select({ id: question.id, level: question.level, statement: question.statement, slug: notion.slug })
+          .from(questionNotion)
+          .innerJoin(question, eq(question.id, questionNotion.questionId))
+          .innerJoin(notion, eq(notion.id, questionNotion.notionId))
+          .where(inArray(notion.slug, moving));
+  const stranded = strandedByNotionRelevel(storedLevels, levelInFiles, linkedToMoving, new Set(questionIds));
+  if (stranded.length > 0) {
+    console.error(
+      `✗ ${stranded.length} question(s) would be left at the old level of their notion, nothing written:\n${stranded.join("\n")}`,
+    );
     process.exit(1);
   }
 

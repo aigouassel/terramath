@@ -14,6 +14,7 @@
     "sample-titles": "pnpm --filter @terramath/scripts sample-titles",
     "refused-sheets": "pnpm --filter @terramath/scripts refused-sheets:main",
     "refused-questions": "pnpm --filter @terramath/scripts refused-questions:main",
+    "question-levels": "pnpm --filter @terramath/scripts question-levels:main",
     "storybook": "pnpm --filter @terramath/ui storybook",
     "build-storybook": "pnpm --filter @terramath/ui build-storybook",
     "test": "vitest run",

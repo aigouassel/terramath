@@ -144,6 +144,7 @@ Sinon la réponse donne un résultat par question, dans l'ordre d'envoi :
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `duplicate`        | La question existe déjà. Abandonne-la : ne la reformule pas pour la faire passer.                                                    |
 | `unknown_notion`   | `detail` est le slug inconnu. Remplace-le par un slug du brief.                                                                      |
+| `notion_level_mismatch` | `detail` est une notion d'un autre niveau que la question. Remplace-la par une notion de la case de la question (même `level`) : un outil plus ancien n'est jamais une notion de la question. |
 | `broken_reference` | `detail` est l'adresse qui ne répond pas. Remplace cette référence par une autre, vérifiée, ou retire-la s'il en reste au moins une. |
 
 Tu peux renvoyer un lot corrigé, **deux fois au plus**, en n'y mettant que les questions refusées que tu as corrigées. Après cela, arrête-toi, même s'il reste des refus.

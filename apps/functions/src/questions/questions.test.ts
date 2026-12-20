@@ -11,11 +11,12 @@ const workshop: WorkshopRepository = {
   coverage: async () => [],
   notionsOf: async () => [],
   statementsOf: async () => [],
-  unknownNotions: async () => [],
+  notionLevels: async (slugs) => (slugs.includes(SYLOW.slug) ? [{ slug: SYLOW.slug, level: SYLOW.level }] : []),
   addPending: async (questions) => questions.map((_, i) => `new-${i}`),
   pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement", notions: [SYLOW] }],
   referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E", level: "L3" } : null),
   settle: async (id) => id === ID,
+  links: async () => [],
   countByStatus: async () => ({ pending: 1, verified: 0, refused: 0 }),
   refused: async () => [],
 };

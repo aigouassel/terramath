@@ -4,6 +4,7 @@
  */
 export * from "./types.ts";
 export * from "./entities/generation-error.ts";
+export * from "./entities/notion-level.ts";
 export * from "./entities/pick-draw-notion.ts";
 export * from "./entities/plan-quiz.ts";
 export * from "./entities/question.ts";

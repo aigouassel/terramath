@@ -58,7 +58,7 @@ describe("the question workshop against the database", () => {
     });
   });
 
-  it("keeps the reason of a refusal, and rejects a notion that does not exist", async () => {
+  it("keeps the reason of a refusal, and rejects a notion that does not exist or is of another level", async () => {
     await inRolledBackTransaction(async (tx) => {
       const call = bankOn(tx);
       const [someNotion] = await tx.select().from(notion).limit(1);
@@ -75,10 +75,17 @@ describe("the question workshop against the database", () => {
           questions: [
             { ...base, statement: "Workshop test, unknown notion", notions: ["no-such-notion-in-the-graph"] },
             { ...base, statement: "Workshop test, to refuse", notions: [someNotion!.slug] },
+            {
+              ...base,
+              level: someNotion!.level === "L3" ? "M1" : "L3",
+              statement: "Workshop test, notion of another level",
+              notions: [someNotion!.slug],
+            },
           ],
         })
       ).json();
       expect(results[0]).toEqual({ accepted: false, reason: "unknown_notion", detail: "no-such-notion-in-the-graph" });
+      expect(results[2]).toEqual({ accepted: false, reason: "notion_level_mismatch", detail: someNotion!.slug });
       const id: string = results[1].id;
 
       const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "T" })).json();
@@ -117,6 +124,17 @@ describe("the question workshop against the database", () => {
       ).json();
       const id: string = results[0].id;
       expect(await workshop.countByStatus()).toEqual({ ...before, pending: before.pending + 1 });
+      // Every link, with both levels: the question-levels report reads them.
+      expect((await workshop.links()).filter((l) => l.questionId === id)).toEqual([
+        {
+          questionId: id,
+          domain: someNotion!.domain,
+          status: "pending",
+          questionLevel: someNotion!.level,
+          slug: someNotion!.slug,
+          notionLevel: someNotion!.level,
+        },
+      ]);
 
       const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "T" })).json();
       await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: false, ticket: opened.ticket, reason: "I find T, not S" });

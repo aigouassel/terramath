@@ -7,15 +7,17 @@ src/check-css-vars.ts               échoue si une var(--…) n'est définie nul
 src/sample-titles.ts                affiche des titres tirés de faker, pour juger ses listes de mots
 src/workshop/refused-sheets.ts      les dernières fiches refusées par l'atelier de fiches
 src/workshop/refused-questions.ts   les dernières questions refusées par l'atelier de questions
-src/workshop/report.ts              ce que partagent ces deux rapports : branche, transaction en lecture seule, affichage
+src/workshop/question-levels.ts     les liens entre une question et une notion d'un autre niveau
+src/workshop/report.ts              ce que partagent ces rapports : branche, transaction en lecture seule, affichage
 ```
 
 | Commande (racine)                                    | Script du workspace                                                  |
 | ---------------------------------------------------- | -------------------------------------------------------------------- |
 | `pnpm check:css-vars`                                | `check:css-vars`, lancé aussi par la CI (`.github/workflows/ci.yml`) |
 | `pnpm sample-titles`                                 | `sample-titles`                                                      |
-| `pnpm refused-sheets`, `pnpm refused-sheets:main`    | `refused-sheets`, `refused-sheets:main`                              |
-| `pnpm refused-questions`, `pnpm refused-questions:main` | `refused-questions`, `refused-questions:main`                     |
+| `pnpm refused-sheets` (`main`)                       | `refused-sheets:main` ; `refused-sheets` pour `dev`                  |
+| `pnpm refused-questions` (`main`)                    | `refused-questions:main` ; `refused-questions` pour `dev`            |
+| `pnpm question-levels` (`main`)                      | `question-levels:main` ; `question-levels` pour `dev`                |
 
 Pas d'étape de build. Les scripts autonomes passent par Node, qui exécute le TypeScript directement
 (`node src/<script>.ts`) : leur code s'en tient à la syntaxe qu'il sait effacer (pas d'`enum`, pas de `namespace`). Ceux
@@ -28,12 +30,12 @@ Deux rapports donnent le nombre de fiches ou de questions par statut, puis les d
 d'abord, avec leurs notions et le motif complet :
 
 ```zsh
-pnpm refused-sheets:main                 # fiches, sur main
-pnpm refused-questions:main --limit 5    # questions, sur main, les 5 dernières
+pnpm refused-sheets                      # fiches, sur main
+pnpm refused-questions --limit 5         # questions, sur main, les 5 dernières
 ```
 
-- **`main` est la branche à lire** : c'est là qu'écrivent les ateliers. Sans `:main`, le rapport lit `dev`, qui
-  n'en a qu'une copie en retard.
+- **`main` est la branche à lire** : c'est là qu'écrivent les ateliers, et c'est elle que lisent les commandes de la
+  racine. Dans le workspace, sans `:main`, le rapport lit `dev`, qui n'en a qu'une copie en retard.
 - **Les URL viennent de `apps/api/.env`** : `DATABASE_URL` pour `dev`, `MAIN_DATABASE_URL` pour `main`.
 - **Par les repositories de l'atelier** : `countByStatus` et `refused` de `DrizzleWorkshopRepository` et
   `DrizzleSheetWorkshopRepository` (`packages/db`), dans une transaction `read only` : Postgres y refuse toute
@@ -43,6 +45,33 @@ pnpm refused-questions:main --limit 5    # questions, sur main, les 5 dernières
   part. Une fiche refusée puis réécrite repasse en `pending` et perd son motif : le rapport montre les fiches
   refusées aujourd'hui, pas tous les refus passés. Une question n'a pas de date de verdict : les questions sont
   rangées par date d'écriture.
+
+## Les niveaux des questions et de leurs notions
+
+Chaque notion liée à une question de la banque est du niveau de la question
+([la règle](../docs/question-bank.md#les-notions-dune-question)). Le filet de sécurité liste les liens qui la
+contredisent :
+
+```zsh
+pnpm question-levels                                  # sur main
+pnpm --filter @terramath/scripts question-levels      # sur dev
+```
+
+Les liens sont groupés par domaine, puis le total ; le code de sortie vaut 1 s'il y en a au moins un, 0 sinon :
+
+```
+Question–notion links of different levels on main:
+
+groups (2)
+  0b6c…  M1 verified  → sylow-theorems (L3)
+  0b6c…  M1 verified  → group-actions (L3)
+
+Total: 2 link(s) of different levels, on 1 question(s), out of 812 links.
+```
+
+Chaque ligne : l'id de la question, son niveau et son statut, puis le slug de la notion et son niveau. Sans écart :
+`Every notion of a question is at its level on main (812 links).` Les liens viennent de `links` de
+`DrizzleWorkshopRepository`, dans une transaction `read only` ; la règle, de `misleveledLinks` (`packages/domain`).
 
 Le comportement des ateliers : [atelier de fiches](../docs/sheet-workshop.md),
 [atelier de questions](../docs/question-workshop.md).

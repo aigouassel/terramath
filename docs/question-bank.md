@@ -25,6 +25,29 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 Schéma : `packages/db/src/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
 `packages/db/drizzle/0008_question_bank.sql`.
 
+## Les notions d'une question
+
+Une question de la banque travaille une ou plusieurs notions (`question_notion`). **Chaque notion liée à une
+question est du niveau de la question** : une question M1 n'est liée qu'à des notions M1. Les outils plus
+anciens qu'elle utilise ne lui sont pas liés : ce sont les prérequis de ses notions, que porte déjà le
+[graphe](notions.md#les-deux-types-de-liens). Les lier en plus répéterait le graphe, et ferait apparaître un
+exercice de M1 dans l'onglet Exercices d'une notion de L1–L2. Une question sans notion (celle d'un quiz) n'est
+pas concernée. Une règle « niveau de la question = le plus haut de ses notions » a été écartée.
+
+La règle est écrite une fois, dans le domaine (`mayLinkNotion`, `misleveledLinks` et `strandedByRelevel`,
+`packages/domain/src/quiz/entities/notion-level.ts`), et chaque écriture d'un lien l'applique à ce qu'elle
+écrit ou change, sans se soucier des liens déjà en base :
+
+- **le dépôt de l'atelier** refuse la question (`notion_level_mismatch`,
+  [atelier de questions](question-workshop.md#post-questions)) ;
+- **le tirage d'un exercice** écrit la question au niveau de sa notion, et `drawnOn` refuse de la ranger
+  autrement ([tirer un exercice](exercises.md#tirer-un-exercice)) ;
+- **`db:seed-notions`** n'écrit rien si un lien des fichiers ou un changement de niveau d'une notion contredit
+  la règle ([synchroniser une branche](notions.md#synchroniser-une-branche)).
+
+Le rapport `pnpm question-levels` liste les liens de niveaux différents d'une branche
+([scripts](../scripts/README.md#les-niveaux-des-questions-et-de-leurs-notions)).
+
 ## Le statut d'une question
 
 Une question n'est servie que si elle a été vérifiée. Son statut prend trois valeurs :

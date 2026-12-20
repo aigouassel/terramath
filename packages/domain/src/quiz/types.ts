@@ -303,6 +303,16 @@ export type Brief = {
   refusals: BriefRefusal[];
 };
 
+/** A link between a bank question and one of its notions, with both levels (see `misleveledLinks`). */
+export type QuestionNotionLink = {
+  questionId: string;
+  domain: Domain;
+  status: QuestionStatus;
+  questionLevel: Level;
+  slug: string;
+  notionLevel: Level;
+};
+
 /** A question as the writing task submits it: with its references and the notions it works on. */
 export type SubmittedQuestion = GeneratedQuestion & { notions: string[] };
 
@@ -312,6 +322,8 @@ export const SUBMISSION_REJECTIONS = [
   "duplicate",
   /** One of its notion slugs does not exist. */
   "unknown_notion",
+  /** One of its notions is of another level than the question: a lower tool is a prerequisite in the graph. */
+  "notion_level_mismatch",
   /** One of its reference URLs does not load. */
   "broken_reference",
 ] as const;

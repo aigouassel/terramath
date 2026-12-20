@@ -41,8 +41,8 @@ function fakeWorkshop(stored: Stored[] = []) {
     async statementsOf(cells) {
       return stored.filter(inCells(cells)).map(({ level, domain, statement }) => ({ level, domain, statement }));
     },
-    async unknownNotions(slugs) {
-      return slugs.filter((slug) => !notions.some((n) => n.slug === slug));
+    async notionLevels(slugs) {
+      return notions.filter((n) => slugs.includes(n.slug)).map(({ slug, level }) => ({ slug, level }));
     },
     async addPending(questions) {
       return questions.map((q) => {
@@ -72,6 +72,13 @@ function fakeWorkshop(stored: Stored[] = []) {
       q.status = verdict.agrees ? "verified" : "refused";
       if (!verdict.agrees) q.reason = verdict.reason;
       return true;
+    },
+    async links() {
+      return stored.flatMap((q) =>
+        notions
+          .filter((n) => q.notions.includes(n.slug))
+          .map((n) => ({ questionId: q.id, domain: q.domain, status: q.status, questionLevel: q.level, slug: n.slug, notionLevel: n.level })),
+      );
     },
     async countByStatus() {
       const counts = { pending: 0, verified: 0, refused: 0 };
@@ -153,6 +160,22 @@ describe("submitQuestions", () => {
       { accepted: true, id: "q1" },
     ]);
     expect(stored.map((q) => q.statement)).toEqual(["Fine"]);
+  });
+
+  it("refuses a question that names a notion of another level, and keeps the rest of the batch", async () => {
+    const { workshop, stored } = fakeWorkshop();
+
+    const results = await submitQuestions(workshop, everyUrlLoads, [
+      // An L3 question on an L1-L2 notion: the older tool is a prerequisite in the graph, not a notion of the question.
+      question("Lower notion", { notions: ["sylow-theorems", "cauchy-sequence"] }),
+      question("Same level"),
+    ]);
+
+    expect(results).toEqual([
+      { accepted: false, reason: "notion_level_mismatch", detail: "cauchy-sequence" },
+      { accepted: true, id: "q1" },
+    ]);
+    expect(stored.map((q) => q.statement)).toEqual(["Same level"]);
   });
 });
 

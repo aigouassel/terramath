@@ -62,7 +62,7 @@ Suivi : [#26](https://github.com/aigouassel/terramath/issues/26), fermée.
 ## Exercices qui s'appuient sur une notion
 
 L'onglet Exercices d'une notion ne montre que les questions liées directement à elle, toutes de son niveau
-(une question n'est liée qu'à des notions de son niveau). Une
+([une question n'est liée qu'à des notions de son niveau](question-bank.md#les-notions-dune-question)). Une
 notion de L1–L2 pourrait montrer aussi, à part, **les exercices des niveaux suivants qui s'appuient sur
 elle** : ceux dont une notion l'a parmi ses prérequis, en remontant le [graphe](notions.md).
 

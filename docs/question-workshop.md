@@ -62,6 +62,7 @@ donne un résultat par question, dans l'ordre d'envoi : `{ "accepted": true, "id
 | --- | --- |
 | `duplicate` | même niveau, même domaine et même énoncé qu'une question de la banque, ou du lot |
 | `unknown_notion` | un des slugs ne désigne aucune notion (`detail` : le slug) |
+| `notion_level_mismatch` | une des notions n'est pas du niveau de la question (`detail` : le slug) : [la règle](question-bank.md#les-notions-dune-question) |
 | `broken_reference` | un des liens ne répond pas (`detail` : l'URL), voir ci-dessous |
 
 **Un lien répond** quand il est en https et qu'il renvoie un succès (2xx), redirections suivies, en 15 secondes

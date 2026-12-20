@@ -25,7 +25,8 @@ publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines)
 - **Le titre** est du contenu affiché, en français, comme un énoncé de question. Il peut être corrigé.
 - **Une question touche une ou plusieurs notions** : la clé de `question_notion` est le couple (question,
   notion), donc rien ne limite le nombre de notions d'une question. Elle compte alors pour chacune d'elles, et
-  apparaîtra dans les [exercices](exercises.md) de chacune.
+  apparaîtra dans les [exercices](exercises.md) de chacune. Toutes sont du niveau de la question
+  ([la règle](question-bank.md#les-notions-dune-question)).
 - **`question_notion → notion` est en `ON DELETE RESTRICT`** : une notion encore utilisée par une question
   ne peut pas être supprimée.
 
@@ -125,7 +126,12 @@ pnpm --filter @terramath/api db:seed-notions:main   # main
 ```
 
 La branche doit d'abord avoir toutes les migrations. Les fichiers font foi. Le script n'écrit rien si le
-graphe est invalide ou si une question rattachée n'existe pas sur la branche. Sinon, en une transaction :
+graphe est invalide ou si une question rattachée n'existe pas sur la branche. Il n'écrit rien non plus si
+l'un des liens qu'il s'apprête à écrire contredit [la règle des niveaux](question-bank.md#les-notions-dune-question)
+(chaque notion d'une question est de son niveau), ni si une notion change de niveau alors que des questions
+de la branche, qu'il ne rattache pas lui-même, lui sont liées à son ancien niveau ; il liste alors chaque paire
+fautive (la question, son niveau, le début de son énoncé, la notion et son niveau). La vérification est faite
+par les fonctions pures de `apps/api/src/db/notion-levels.ts`. Sinon, en une transaction :
 
 - il ajoute les notions, ou met à jour par slug leur titre, domaine et niveau. Il **ne supprime jamais** une
   notion : une notion retirée des fichiers est seulement signalée ;

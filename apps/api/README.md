@@ -73,7 +73,8 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions, références,
 - Seules les questions de la banque sont copiées (`question`, `reference`) : quiz et séances de tutorat
   dépendent des comptes, propres à chaque branche, et les fiches de l'atelier s'écrivent sur `main`.
 - **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
-  `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).
+  `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)). Le script
+  n'écrit rien si un lien question–notion contredit [la règle des niveaux](../../docs/question-bank.md#les-notions-dune-question) : il liste les paires fautives.
 - **Fiches** : après les notions, `db:seed-sheets` puis `db:seed-sheets:main`.
 - Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
 

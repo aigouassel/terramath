@@ -103,6 +103,10 @@ Tirer, c'est faire rédiger un nouvel exercice par Claude. Cela coûte une gén�
 fiche vérifiée, un cours ou une méthode (`canDrawOn`, `packages/domain/src/quiz/entities/pick-draw-notion.ts`).
 Les deux routes refusent sinon par `409 no_sheet`.
 
+**Toujours au niveau de sa notion** : le tirage demande l'exercice au niveau de la notion, et `drawnOn`
+(`packages/domain/src/quiz/usecases/draw-exercise.ts`) refuse de ranger une question d'un autre niveau sur
+elle ; le tirage échoue alors en `internal`, sans rien écrire ([la règle](question-bank.md#les-notions-dune-question)).
+
 L'étudiant attend la génération **et** la vérification : un exercice tiré n'apparaît, pour lui comme pour les
 autres, qu'une fois vérifié. Une fois vérifié, il rejoint la banque et sert à tout le monde.
 

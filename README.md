@@ -111,7 +111,8 @@ Les variables et la base : [apps/api](apps/api/README.md).
 | `pnpm design-sync` | ouvre Claude Code sur `/design-sync` ([packages/ui](packages/ui/README.md#synchronisation-avec-claude-design)) |
 | `pnpm build` | build de production du front |
 | `pnpm sample-titles` | affiche des titres de quiz d'exemple, pour juger les listes de mots |
-| `pnpm refused-sheets:main` / `pnpm refused-questions:main` | les derniers refus des ateliers sur `main` (sans `:main`, sur `dev`) ([scripts](scripts/README.md#les-refus-des-ateliers)) |
+| `pnpm refused-sheets` / `pnpm refused-questions` | les derniers refus des ateliers sur `main` ([scripts](scripts/README.md#les-refus-des-ateliers)) |
+| `pnpm question-levels` | les liens question–notion de niveaux différents sur `main` ([scripts](scripts/README.md#les-niveaux-des-questions-et-de-leurs-notions)) |
 
 Les commandes de la base (`db:*`) sont dans [apps/api](apps/api/README.md#scripts).
 

@@ -18,7 +18,7 @@ packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (cu
 packages/db      La base, avec Drizzle : schéma, migrations (drizzle/), repositories par contexte, écritures de la banque
 packages/sdk  Le SDK de l'API : le contrat (schémas Zod + types, réutilise le vocabulaire du domaine) et le cache des lectures (TanStack Query, `@terramath/sdk/cache`)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
-scripts          L'outillage du dépôt : `check:css-vars`, `sample-titles`, les refus des ateliers (`refused-sheets`, `refused-questions`)
+scripts          L'outillage du dépôt : `check:css-vars`, `sample-titles`, les refus des ateliers (`refused-sheets`, `refused-questions`), les écarts de niveau question–notion (`question-levels`)
 ```
 
 `@terramath/kernel`, `@terramath/domain`, `@terramath/db`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend que de `@terramath/kernel` : ni Drizzle, ni Hono, ni SDK Anthropic.

@@ -10,10 +10,13 @@
     "refused-sheets": "tsx --env-file=../apps/api/.env src/workshop/refused-sheets.ts",
     "refused-sheets:main": "DB_TARGET=main pnpm refused-sheets",
     "refused-questions": "tsx --env-file=../apps/api/.env src/workshop/refused-questions.ts",
-    "refused-questions:main": "DB_TARGET=main pnpm refused-questions"
+    "refused-questions:main": "DB_TARGET=main pnpm refused-questions",
+    "question-levels": "tsx --env-file=../apps/api/.env src/workshop/question-levels.ts",
+    "question-levels:main": "DB_TARGET=main pnpm question-levels"
   },
   "dependencies": {
-    "@terramath/db": "workspace:*"
+    "@terramath/db": "workspace:*",
+    "@terramath/domain": "workspace:*"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
