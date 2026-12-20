@@ -20,18 +20,28 @@ export function branch(): { name: 'dev' | 'main'; url: string } {
   return { name, url };
 }
 
-/** `--limit n`: how many of the latest refusals to print. */
-export function limit(): number {
+/**
+ * The options of a refusal report: `--limit n`, how many of the latest refusals to print, and the
+ * boolean flags this report accepts. Any other option stops the report.
+ */
+export function reportArgs<F extends string>(
+  flags: readonly F[] = []
+): { limit: number; has: (flag: F) => boolean } {
   const { values } = parseArgs({
-    options: { limit: { type: 'string', default: String(DEFAULT_LIMIT) } },
+    options: {
+      limit: { type: 'string', default: String(DEFAULT_LIMIT) },
+      ...Object.fromEntries(flags.map((flag) => [flag, { type: 'boolean', default: false }])),
+    },
   });
   const value = Number(values.limit);
 
   if (!Number.isInteger(value) || value < 1) {
-    console.error(`--limit must be a positive integer, got ${values.limit}`);
+    console.error(`--limit must be a positive integer, got ${String(values.limit)}`);
     process.exit(2);
   }
-  return value;
+  // parseArgs types only the options it sees literally: the flags are read by name.
+  const given: Record<string, unknown> = values;
+  return { limit: value, has: (flag) => given[flag] === true };
 }
 
 /**

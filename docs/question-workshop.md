@@ -142,14 +142,15 @@ Avec « À l'aide du théorème des résidus, calculer… », la même question 
 mathématiques tiennent ; c'est son énoncé qui ne fait pas travailler sa notion. Elle se
 [révise](question-bank.md#réviser-une-question) (imposer la méthode, ou choisir un cas où la notion devient
 nécessaire), ce qui la remet en `pending`. Le compte rendu de la tâche de vérification dit combien de ses
-refus portent ce motif.
+refus portent ce motif ; `pnpm refused-questions:main --contournable` les liste
+([scripts](../scripts/README.md#les-refus-des-ateliers)).
 
 **Ce que la fonction en fait : rien.** Aucune logique ne lit le préfixe, et aucun refus ne se corrige de
 lui-même : un motif qui déclenchait une action, l'ancien reclassement d'une question à un autre niveau,
 recréait les incohérences entre une question et ses notions.
 
 **La limite** : tout repose sur le prompt de vérification, qui demande le préfixe exact. Une variante
-(« contournable — ») échappe à une recherche stricte. Le jour où ce tri compte davantage, un champ du verdict,
+(« contournable — ») échappe à une recherche stricte ; le rapport en tolère quelques-unes. Le jour où ce tri compte davantage, un champ du verdict,
 validé par le schéma de `POST /pending/:id/verdict`, le rendrait sûr.
 
 ## Les tâches

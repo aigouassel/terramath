@@ -15,13 +15,13 @@ import {
   branch,
   formatCounts,
   formatDate,
-  limit,
+  reportArgs,
   oneLine,
   readOnly,
 } from './report.ts';
 
 const target = branch();
-const max = limit();
+const max = reportArgs().limit;
 
 const { counts, refused } = await readOnly(target.url, async (tx) => {
   const workshop = new DrizzleSheetWorkshopRepository(tx);

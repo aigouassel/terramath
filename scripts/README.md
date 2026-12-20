@@ -30,11 +30,12 @@ qui importent `@terramath/db` passent par `tsx` : ses repositories déclarent le
 ## Les refus des ateliers
 
 Deux rapports donnent le nombre de fiches ou de questions par statut, puis les derniers refus, les plus récents
-d'abord, avec leurs notions et le motif complet :
+d'abord, avec leurs notions (et leur niveau, pour les questions) et le motif complet :
 
 ```zsh
 pnpm refused-sheets:main                     # fiches, sur main
 pnpm refused-questions:main --limit 5        # questions, sur main, les 5 dernières
+pnpm refused-questions:main --contournable  # questions à réécrire, sur main
 pnpm refused-questions:dev                   # questions, sur dev
 ```
 
@@ -45,6 +46,9 @@ pnpm refused-questions:dev                   # questions, sur dev
   `DrizzleSheetWorkshopRepository` (`packages/db`), dans une transaction `read only` : Postgres y refuse toute
   écriture, même sur `main`.
 - **`--limit n`** : le nombre de refus affichés, 20 par défaut.
+- **`--contournable`** (questions seulement) : les seuls refus au motif
+  [`Contournable :`](../docs/question-workshop.md#le-motif-contournable-), les questions à réécrire. La casse, les
+  espaces et le signe de ponctuation sont tolérés, pour ne pas perdre une variante du préfixe.
 - **Ce qui n'y figure pas** : un dépôt rejeté à l'envoi (`invalid_body`) n'est enregistré nulle
   part. Une fiche refusée puis réécrite repasse en `pending` et perd son motif : le rapport montre les fiches
   refusées aujourd'hui, pas tous les refus passés. Une question n'a pas de date de verdict : les questions sont
