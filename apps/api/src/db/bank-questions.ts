@@ -233,6 +233,17 @@ export const BANK_QUESTIONS: NewQuestion[] = [
       wp("Matrice hessienne", "topic", "La hessienne et son usage pour déterminer la nature d'un point critique."),
     ],
   },
+  {
+    level: "L1-L2",
+    domain: "differential-calculus",
+    statement: r`La fonction $f(x,y) = \dfrac{xy}{x^2 + y^2}$, prolongée par $f(0,0) = 0$, est-elle continue en $(0,0)$ ?`,
+    solution: r`Non.`,
+    explanation: r`Sur la droite $y = x$, $f(x, x) = \frac{1}{2}$ pour $x \neq 0$, qui ne tend pas vers $f(0,0) = 0$. Pourtant $f$ admet des dérivées partielles nulles en $(0,0)$ : l'existence des dérivées partielles n'entraîne pas la continuité.`,
+    references: [
+      wp("Dérivée partielle", "topic", "Les dérivées partielles et l'exemple classique $\\frac{xy}{x^2+y^2}$ d'une fonction non continue qui en admet."),
+      wp("Fonction continue", "topic", "Définition de la continuité, y compris pour les fonctions de plusieurs variables."),
+    ],
+  },
 
   // ───────────────────────────── L3 ─────────────────────────────
   {
@@ -266,6 +277,17 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     references: [
       wp("Théorèmes de Sylow", "topic", "Les trois théorèmes de Sylow et leurs applications à la classification des groupes d'ordre donné."),
       wp("Théorème des restes chinois", "topic", "L'isomorphisme $\\mathbb{Z}/3\\mathbb{Z} \\times \\mathbb{Z}/5\\mathbb{Z} \\simeq \\mathbb{Z}/15\\mathbb{Z}$, qui conclut."),
+    ],
+  },
+  {
+    level: "L3",
+    domain: "groups",
+    statement: r`Combien le groupe alterné $\mathfrak{A}_5$ a-t-il de $5$-sous-groupes de Sylow ?`,
+    solution: r`$6$`,
+    explanation: r`$\mathfrak{A}_5$ contient les $24$ cycles de longueur $5$, qui sont ses éléments d'ordre $5$. Chaque $5$-Sylow est cyclique d'ordre $5$ et en contient $4$, et deux Sylow distincts n'ont que l'identité en commun : il y en a $24 / 4 = 6$.`,
+    references: [
+      wp("Groupe alterné", "topic", "Le groupe alterné $\\mathfrak{A}_n$ et la simplicité de $\\mathfrak{A}_5$."),
+      wp("Théorèmes de Sylow", "topic", "Les sous-groupes de Sylow et les contraintes sur leur nombre."),
     ],
   },
   {
@@ -335,14 +357,25 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "L1-L2",
-    domain: "differential-calculus",
-    statement: r`La fonction $f(x,y) = \dfrac{xy}{x^2 + y^2}$, prolongée par $f(0,0) = 0$, est-elle continue en $(0,0)$ ?`,
+    level: "L3",
+    domain: "topology",
+    statement: r`Le cercle $S^1$ et le segment $[0,1]$ sont-ils homéomorphes ?`,
     solution: r`Non.`,
-    explanation: r`Sur la droite $y = x$, $f(x, x) = \frac{1}{2}$ pour $x \neq 0$, qui ne tend pas vers $f(0,0) = 0$. Pourtant $f$ admet des dérivées partielles nulles en $(0,0)$ : l'existence des dérivées partielles n'entraîne pas la continuité.`,
+    explanation: r`Retirer un point intérieur, par exemple $\frac12$, déconnecte $[0,1]$. En revanche, $S^1$ privé de n'importe quel point reste connexe (il est homéomorphe à un intervalle ouvert). Un homéomorphisme préserverait cette propriété.`,
     references: [
-      wp("Dérivée partielle", "topic", "Les dérivées partielles et l'exemple classique $\\frac{xy}{x^2+y^2}$ d'une fonction non continue qui en admet."),
-      wp("Fonction continue", "topic", "Définition de la continuité, y compris pour les fonctions de plusieurs variables."),
+      wp("Homéomorphisme", "topic", "Définition des homéomorphismes et des invariants topologiques utilisés pour distinguer deux espaces."),
+      wp("Connexité (mathématiques)", "topic", "La connexité, invariant topologique au cœur de l'argument."),
+    ],
+  },
+  {
+    level: "L3",
+    domain: "topology",
+    statement: r`Un espace métrique compact est-il séparable ?`,
+    solution: r`Oui.`,
+    explanation: r`Pour chaque $n \geq 1$, la compacité donne un nombre fini de boules de rayon $\frac1n$ qui recouvrent l'espace. La réunion de leurs centres, pour tous les $n$, est dénombrable et dense.`,
+    references: [
+      wp("Espace séparable", "topic", "Définition des espaces séparables et exemples, dont les espaces métriques compacts."),
+      wp("Espace compact", "topic", "La compacité et la précompacité des espaces métriques (recouvrements finis par des boules)."),
     ],
   },
   {
@@ -391,6 +424,28 @@ export const BANK_QUESTIONS: NewQuestion[] = [
   },
   {
     level: "L3",
+    domain: "measure-and-integration",
+    statement: r`Une fonction continue $f \in L^1(\mathbb{R})$ tend-elle nécessairement vers $0$ en $+\infty$ ?`,
+    solution: r`Non.`,
+    explanation: r`Plaçons en chaque entier $n \geq 2$ un « pic » triangulaire de hauteur $1$ et de base $\frac{1}{n^2}$, et $0$ ailleurs. La fonction obtenue est continue, d'intégrale $\sum \frac{1}{2n^2} < +\infty$, et vaut $1$ en chaque entier : elle ne tend pas vers $0$.`,
+    references: [
+      wp("Intégrale de Lebesgue", "topic", "Le cadre de l'intégrale de Lebesgue et de l'espace $L^1$."),
+      wp("Espace Lp", "topic", "Les espaces $L^p$ et leurs propriétés ; l'intégrabilité n'impose aucune décroissance ponctuelle."),
+    ],
+  },
+  {
+    level: "L3",
+    domain: "measure-and-integration",
+    statement: r`L'ensemble triadique de Cantor est-il de mesure de Lebesgue nulle ? Est-il dénombrable ?`,
+    solution: r`Il est de mesure nulle et non dénombrable.`,
+    explanation: r`À l'étape $n$, il reste $2^n$ intervalles de longueur $3^{-n}$, de mesure totale $(2/3)^n \to 0$. Il est en bijection avec $\{0, 2\}^{\mathbb{N}}$ (développements en base $3$ sans chiffre $1$), qui a la puissance du continu.`,
+    references: [
+      wp("Ensemble de Cantor", "question", "La construction de l'ensemble triadique de Cantor, sa mesure nulle et son cardinal."),
+      wp("Mesure de Lebesgue", "topic", "La mesure de Lebesgue sur $\\mathbb{R}$ et les ensembles négligeables."),
+    ],
+  },
+  {
+    level: "L3",
     domain: "complex-analysis",
     statement: r`Soit $f$ une fonction entière telle que $|f(z)| \leq 1 + |z|$ pour tout $z \in \mathbb{C}$. Que peut-on dire de $f$ ?`,
     solution: r`$f$ est affine : $f(z) = az + b$.`,
@@ -409,6 +464,17 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     references: [
       wp("Théorème des résidus", "topic", "Le théorème des résidus et le calcul des résidus en un pôle simple."),
       wp("Résidu (analyse complexe)", "topic", "Définition du résidu et formule $\\operatorname{Res}(f, a) = g(a)/h'(a)$ pour un pôle simple de $g/h$."),
+    ],
+  },
+  {
+    level: "L3",
+    domain: "complex-analysis",
+    statement: r`Calculer $\displaystyle\int_0^{+\infty} \frac{\sin x}{x}\,dx$ (intégrale impropre).`,
+    solution: r`$\dfrac{\pi}{2}$`,
+    explanation: r`On intègre $\frac{e^{iz}}{z}$ sur un demi-cercle indenté en $0$. Le grand arc donne une contribution nulle (lemme de Jordan) et le petit demi-cercle une contribution $-i\pi$. Il reste $\int_{-\infty}^{+\infty} \frac{\sin x}{x}\,dx = \pi$, puis la parité donne $\frac{\pi}{2}$.`,
+    references: [
+      wp("Intégrale de Dirichlet", "question", "Le calcul de $\\int_0^\\infty \\frac{\\sin x}{x} dx = \\frac{\\pi}{2}$ par plusieurs méthodes, dont les résidus."),
+      wp("Lemme de Jordan", "topic", "Le lemme qui annule la contribution du grand arc de cercle."),
     ],
   },
   {
@@ -455,6 +521,17 @@ export const BANK_QUESTIONS: NewQuestion[] = [
       wp("Matrices semblables", "question", "La relation de similitude et ses invariants ; une matrice est toujours semblable à sa transposée."),
     ],
   },
+  {
+    level: "L3",
+    domain: "functional-analysis",
+    statement: r`L'espace $C([0,1])$ des fonctions continues, muni de la norme $\|f\|_1 = \int_0^1 |f|$, est-il complet ?`,
+    solution: r`Non.`,
+    explanation: r`Les fonctions continues $f_n$ valant $0$ sur $[0, \frac12]$, $1$ sur $[\frac12 + \frac1n, 1]$ et affines entre les deux forment une suite de Cauchy pour $\|\cdot\|_1$. Sa limite dans $L^1$ est l'indicatrice de $]\frac12, 1]$, qui n'a pas de représentant continu : la suite ne converge pas dans $C([0,1])$.`,
+    references: [
+      wp("Espace complet", "topic", "Définition des espaces complets et exemples d'espaces normés qui ne le sont pas."),
+      wp("Espace Lp", "topic", "L'espace $L^1$, complété de $C([0,1])$ pour la norme $\\|\\cdot\\|_1$."),
+    ],
+  },
 
   // ───────────────────────────── M1 ─────────────────────────────
   {
@@ -466,17 +543,6 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     references: [
       wp("Théorème de compacité de Riesz", "topic", "La boule unité fermée d'un espace vectoriel normé est compacte si et seulement si l'espace est de dimension finie."),
       wp("Espace de Hilbert", "topic", "Les espaces de Hilbert, leurs bases hilbertiennes et l'exemple de $\\ell^2$."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "functional-analysis",
-    statement: r`L'espace $C([0,1])$ des fonctions continues, muni de la norme $\|f\|_1 = \int_0^1 |f|$, est-il complet ?`,
-    solution: r`Non.`,
-    explanation: r`Les fonctions continues $f_n$ valant $0$ sur $[0, \frac12]$, $1$ sur $[\frac12 + \frac1n, 1]$ et affines entre les deux forment une suite de Cauchy pour $\|\cdot\|_1$. Sa limite dans $L^1$ est l'indicatrice de $]\frac12, 1]$, qui n'a pas de représentant continu : la suite ne converge pas dans $C([0,1])$.`,
-    references: [
-      wp("Espace complet", "topic", "Définition des espaces complets et exemples d'espaces normés qui ne le sont pas."),
-      wp("Espace Lp", "topic", "L'espace $L^1$, complété de $C([0,1])$ pour la norme $\\|\\cdot\\|_1$."),
     ],
   },
   {
@@ -502,28 +568,6 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "L3",
-    domain: "measure-and-integration",
-    statement: r`Une fonction continue $f \in L^1(\mathbb{R})$ tend-elle nécessairement vers $0$ en $+\infty$ ?`,
-    solution: r`Non.`,
-    explanation: r`Plaçons en chaque entier $n \geq 2$ un « pic » triangulaire de hauteur $1$ et de base $\frac{1}{n^2}$, et $0$ ailleurs. La fonction obtenue est continue, d'intégrale $\sum \frac{1}{2n^2} < +\infty$, et vaut $1$ en chaque entier : elle ne tend pas vers $0$.`,
-    references: [
-      wp("Intégrale de Lebesgue", "topic", "Le cadre de l'intégrale de Lebesgue et de l'espace $L^1$."),
-      wp("Espace Lp", "topic", "Les espaces $L^p$ et leurs propriétés ; l'intégrabilité n'impose aucune décroissance ponctuelle."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "measure-and-integration",
-    statement: r`L'ensemble triadique de Cantor est-il de mesure de Lebesgue nulle ? Est-il dénombrable ?`,
-    solution: r`Il est de mesure nulle et non dénombrable.`,
-    explanation: r`À l'étape $n$, il reste $2^n$ intervalles de longueur $3^{-n}$, de mesure totale $(2/3)^n \to 0$. Il est en bijection avec $\{0, 2\}^{\mathbb{N}}$ (développements en base $3$ sans chiffre $1$), qui a la puissance du continu.`,
-    references: [
-      wp("Ensemble de Cantor", "question", "La construction de l'ensemble triadique de Cantor, sa mesure nulle et son cardinal."),
-      wp("Mesure de Lebesgue", "topic", "La mesure de Lebesgue sur $\\mathbb{R}$ et les ensembles négligeables."),
-    ],
-  },
-  {
     level: "M1",
     domain: "measure-and-integration",
     statement: r`Si $f_n \to f$ dans $L^1([0,1])$, la suite $(f_n)$ converge-t-elle vers $f$ presque partout ?`,
@@ -532,17 +576,6 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     references: [
       wp("Convergence de variables aléatoires", "topic", "Les différents modes de convergence et leurs implications, avec des contre-exemples."),
       wp("Théorème de Riesz-Fischer", "topic", "La complétude de $L^p$ et l'extraction d'une sous-suite convergeant presque partout."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "complex-analysis",
-    statement: r`Calculer $\displaystyle\int_0^{+\infty} \frac{\sin x}{x}\,dx$ (intégrale impropre).`,
-    solution: r`$\dfrac{\pi}{2}$`,
-    explanation: r`On intègre $\frac{e^{iz}}{z}$ sur un demi-cercle indenté en $0$. Le grand arc donne une contribution nulle (lemme de Jordan) et le petit demi-cercle une contribution $-i\pi$. Il reste $\int_{-\infty}^{+\infty} \frac{\sin x}{x}\,dx = \pi$, puis la parité donne $\frac{\pi}{2}$.`,
-    references: [
-      wp("Intégrale de Dirichlet", "question", "Le calcul de $\\int_0^\\infty \\frac{\\sin x}{x} dx = \\frac{\\pi}{2}$ par plusieurs méthodes, dont les résidus."),
-      wp("Lemme de Jordan", "topic", "Le lemme qui annule la contribution du grand arc de cercle."),
     ],
   },
   {
@@ -620,39 +653,6 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     references: [
       wp("Corps fini", "topic", "La structure des corps finis et le dénombrement des polynômes irréductibles sur $\\mathbb{F}_p$."),
       wp("Polynôme irréductible", "topic", "Définition des polynômes irréductibles ; en degré 2 ou 3, irréductible équivaut à sans racine."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "groups",
-    statement: r`Combien le groupe alterné $\mathfrak{A}_5$ a-t-il de $5$-sous-groupes de Sylow ?`,
-    solution: r`$6$`,
-    explanation: r`$\mathfrak{A}_5$ contient les $24$ cycles de longueur $5$, qui sont ses éléments d'ordre $5$. Chaque $5$-Sylow est cyclique d'ordre $5$ et en contient $4$, et deux Sylow distincts n'ont que l'identité en commun : il y en a $24 / 4 = 6$.`,
-    references: [
-      wp("Groupe alterné", "topic", "Le groupe alterné $\\mathfrak{A}_n$ et la simplicité de $\\mathfrak{A}_5$."),
-      wp("Théorèmes de Sylow", "topic", "Les sous-groupes de Sylow et les contraintes sur leur nombre."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "topology",
-    statement: r`Le cercle $S^1$ et le segment $[0,1]$ sont-ils homéomorphes ?`,
-    solution: r`Non.`,
-    explanation: r`Retirer un point intérieur, par exemple $\frac12$, déconnecte $[0,1]$. En revanche, $S^1$ privé de n'importe quel point reste connexe (il est homéomorphe à un intervalle ouvert). Un homéomorphisme préserverait cette propriété.`,
-    references: [
-      wp("Homéomorphisme", "topic", "Définition des homéomorphismes et des invariants topologiques utilisés pour distinguer deux espaces."),
-      wp("Connexité (mathématiques)", "topic", "La connexité, invariant topologique au cœur de l'argument."),
-    ],
-  },
-  {
-    level: "L3",
-    domain: "topology",
-    statement: r`Un espace métrique compact est-il séparable ?`,
-    solution: r`Oui.`,
-    explanation: r`Pour chaque $n \geq 1$, la compacité donne un nombre fini de boules de rayon $\frac1n$ qui recouvrent l'espace. La réunion de leurs centres, pour tous les $n$, est dénombrable et dense.`,
-    references: [
-      wp("Espace séparable", "topic", "Définition des espaces séparables et exemples, dont les espaces métriques compacts."),
-      wp("Espace compact", "topic", "La compacité et la précompacité des espaces métriques (recouvrements finis par des boules)."),
     ],
   },
   {
