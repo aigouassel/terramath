@@ -31,7 +31,7 @@ export interface WorkshopRepository {
   /** The pending questions, oldest first, each with its notions (an empty list when it has none). */
   pending(): Promise<PendingQuestion[]>;
   /** The reference answer of a pending question, and its level; `null`: no such pending question. */
-  referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level }) | null>;
+  referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level; statement: string }) | null>;
   /** Makes a pending question `verified` or `refused`, and keeps the verdict; `false`: it was not pending. */
   settle(questionId: string, verdict: Verdict): Promise<boolean>;
   /** How many questions are at each status, every status present. */

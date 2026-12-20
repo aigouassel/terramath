@@ -2,13 +2,17 @@ import type { Level } from "../../curriculum.ts";
 import type { WorkshopRepository } from "../repositories/workshop-repository.ts";
 import type { ReferenceAnswer, Verdict } from "../types.ts";
 
-/** What a ticket is for: a question at its level. Moved to another level, it needs a new one. */
-export type TicketSubject = { id: string; level: Level };
+/**
+ * What a ticket is for: a question as the verifier saw it, at its level and in its wording.
+ * Moved to another level, or revised, it needs a new one.
+ */
+export type TicketSubject = { id: string; level: Level; statement: string; solution: string; explanation: string };
 
 /**
  * Proof that the verifier answered a question before seeing its solution. The application
  * signs it (an HMAC): a ticket cannot be forged, nor used for another question, nor for the same
- * question once moved to another level and pending again.
+ * question once moved to another level or revised. A revision made while a check is under way
+ * thus voids its verdict, instead of settling the new wording on an answer to the old one.
  */
 export type VerdictTicket = {
   issue(subject: TicketSubject): string;
@@ -31,8 +35,11 @@ export async function openSolution(
   if (answer.trim() === "") return "blank_answer";
   const reference = await workshop.referenceAnswer(questionId);
   if (!reference) return "not_pending";
-  const { level, ...shown } = reference;
-  return { ...shown, ticket: tickets.issue({ id: questionId, level }) };
+  return {
+    solution: reference.solution,
+    explanation: reference.explanation,
+    ticket: tickets.issue({ id: questionId, ...reference }),
+  };
 }
 
 export type Settlement = "settled" | "not_pending" | "invalid_ticket" | "reason_required";
@@ -51,7 +58,7 @@ export async function settleQuestion(
 ): Promise<Settlement> {
   const pending = await workshop.referenceAnswer(questionId);
   if (!pending) return "not_pending";
-  if (!tickets.isValid(ticket, { id: questionId, level: pending.level })) return "invalid_ticket";
+  if (!tickets.isValid(ticket, { id: questionId, ...pending })) return "invalid_ticket";
   if (!verdict.agrees && verdict.reason.trim() === "") return "reason_required";
   return (await workshop.settle(questionId, verdict)) ? "settled" : "not_pending";
 }

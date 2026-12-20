@@ -95,10 +95,12 @@ pas son prompt :
    Chaque verdict entre dans l'historique de la question (`question_verification`,
    [le statut d'une question](question-bank.md#le-statut-dune-question)).
 
-- **Le jeton** est une signature (HMAC) de l'identifiant de la question et de son niveau, faite avec un secret
-  que seule la fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une
-  question sans y avoir d'abord répondu. Une question qui change de niveau change de jeton : il faut y
-  répondre à nouveau.
+- **Le jeton** est une signature (HMAC) de l'identifiant de la question, de son niveau et de sa formulation
+  (énoncé, solution, explication), faite avec un secret que seule la fonction connaît. Sans lui, pas de
+  verdict (`403 invalid_ticket`) : on ne juge pas une question sans y avoir d'abord répondu. Une question qui
+  change de niveau, ou qu'une [révision](question-bank.md#réviser-une-question) reformule pendant qu'on la
+  vérifie, change de jeton : le verdict sur l'ancienne formulation est refusé, et la nouvelle reste en
+  attente, pour être jugée à son tour.
 - **La réponse de la tâche n'est pas conservée.** Seul le motif d'un refus l'est.
 - **Une question se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
   (`404 question_not_pending`).

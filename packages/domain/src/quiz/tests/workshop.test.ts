@@ -64,7 +64,7 @@ function fakeWorkshop(stored: Stored[] = []) {
     },
     async referenceAnswer(id) {
       const q = stored.find((s) => s.id === id && s.status === "pending");
-      return q ? { solution: q.solution, explanation: q.explanation, level: q.level } : null;
+      return q ? { solution: q.solution, explanation: q.explanation, level: q.level, statement: q.statement } : null;
     },
     async settle(id, verdict: Verdict) {
       const q = stored.find((s) => s.id === id && s.status === "pending");
@@ -118,8 +118,8 @@ const question = (statement: string, over: Partial<SubmittedQuestion> = {}): Sub
 
 const everyUrlLoads = async () => true;
 const tickets: VerdictTicket = {
-  issue: ({ id, level }) => `ticket:${id}:${level}`,
-  isValid: (ticket, { id, level }) => ticket === `ticket:${id}:${level}`,
+  issue: ({ id, level, statement }) => `ticket:${id}:${level}:${statement}`,
+  isValid: (ticket, { id, level, statement }) => ticket === `ticket:${id}:${level}:${statement}`,
 };
 
 describe("submitQuestions", () => {
@@ -185,9 +185,9 @@ describe("the blind check", () => {
 
     expect(await openSolution(workshop, tickets, "q1", "   ")).toBe("blank_answer");
     const opened = await openSolution(workshop, tickets, "q1", "My own answer");
-    expect(opened).toEqual({ solution: "S", explanation: "E", ticket: "ticket:q1:L3" });
+    expect(opened).toEqual({ solution: "S", explanation: "E", ticket: "ticket:q1:L3:A" });
 
-    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: true })).toBe("settled");
+    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3:A", { agrees: true })).toBe("settled");
     expect(stored[0]!.status).toBe("verified");
   });
 
@@ -198,18 +198,29 @@ describe("the blind check", () => {
     expect(stored[0]!.status).toBe("pending");
   });
 
+  it("refuses a verdict on a question revised since its answer: the new wording is judged afresh", async () => {
+    const { workshop, stored } = fakeWorkshop([{ ...question("A"), id: "q1", status: "pending" }]);
+    const opened = await openSolution(workshop, tickets, "q1", "My own answer");
+    if (typeof opened === "string") throw new Error(`no solution opened: ${opened}`);
+
+    stored[0]!.statement = "A, reworded";
+
+    expect(await settleQuestion(workshop, tickets, "q1", opened.ticket, { agrees: true })).toBe("invalid_ticket");
+    expect(stored[0]!.status).toBe("pending");
+  });
+
   it("keeps the reason of a refusal, and requires one", async () => {
     const { workshop, stored } = fakeWorkshop([{ ...question("A"), id: "q1", status: "pending" }]);
 
-    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: false, reason: " " })).toBe("reason_required");
-    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: false, reason: "The answer is 3, not 2" })).toBe("settled");
+    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3:A", { agrees: false, reason: " " })).toBe("reason_required");
+    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3:A", { agrees: false, reason: "The answer is 3, not 2" })).toBe("settled");
     expect(stored[0]).toMatchObject({ status: "refused", reason: "The answer is 3, not 2" });
   });
 
   it("keeps any reason as an ordinary refusal: none moves the question elsewhere", async () => {
     const { workshop, stored } = fakeWorkshop([{ ...question("A"), id: "q1", status: "pending" }]);
 
-    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: false, reason: "BAD_LEVEL: L1-L2" })).toBe("settled");
+    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3:A", { agrees: false, reason: "BAD_LEVEL: L1-L2" })).toBe("settled");
     expect(stored[0]).toMatchObject({ level: "L3", status: "refused", reason: "BAD_LEVEL: L1-L2" });
   });
 
@@ -217,7 +228,7 @@ describe("the blind check", () => {
     const { workshop } = fakeWorkshop([{ ...question("A"), id: "q1", status: "verified" }]);
 
     expect(await openSolution(workshop, tickets, "q1", "Answer")).toBe("not_pending");
-    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: true })).toBe("not_pending");
+    expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3:A", { agrees: true })).toBe("not_pending");
   });
 });
 

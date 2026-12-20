@@ -119,7 +119,7 @@ La réponse est `{ "status": "verified" }` ou `{ "status": "refused" }`.
 | Réponse                                   | Ce que tu fais                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 404 `question_not_pending`                | La question a déjà été traitée. Passe à la suivante.                                                          |
-| 403 `invalid_ticket`                      | Tu n'as pas envoyé le ticket reçu pour cette question. Renvoie le verdict avec le bon ticket, une seule fois. |
+| 403 `invalid_ticket`                      | Vérifie que tu as envoyé le ticket reçu pour cette question, et renvoie le verdict une seule fois. S'il est encore refusé, la question a été modifiée depuis ta réponse : laisse-la, elle sera jugée la prochaine fois, et signale-la dans ton compte rendu. |
 | 400 `invalid_body`                        | Le corps est mal formé (réponse vide, refus sans `reason`). Corrige et renvoie, une seule fois.                |
 | 401, 403 `wrong_role`, 5xx, délai dépassé | Arrête-toi et rapporte le code et le message.                                                                 |
 

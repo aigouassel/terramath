@@ -126,9 +126,14 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
     return questions.map((q) => ({ ...q, notions: notionsOf.get(q.id) ?? [] }));
   }
 
-  async referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level }) | null> {
+  async referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level; statement: string }) | null> {
     const [found] = await this.db
-      .select({ solution: question.solution, explanation: question.explanation, level: question.level })
+      .select({
+        solution: question.solution,
+        explanation: question.explanation,
+        level: question.level,
+        statement: question.statement,
+      })
       .from(question)
       .where(and(eq(question.id, questionId), eq(question.status, "pending")));
     return found ?? null;
