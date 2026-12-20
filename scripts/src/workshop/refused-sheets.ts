@@ -2,7 +2,7 @@
  * The latest sheets the verification task of the sheet workshop refused (docs/sheet-workshop.md),
  * with their notion and the reason, after the count of sheets by status.
  *
- *   pnpm refused-sheets [--limit n]        (dev)
+ *   pnpm refused-sheets:dev [--limit n]        (dev)
  *   pnpm refused-sheets:main [--limit n]   (main, where the workshop writes)
  *
  * Only the verdict writes `refused`. A refused sheet the workshop writes again goes back to

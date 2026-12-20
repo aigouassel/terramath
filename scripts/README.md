@@ -11,13 +11,13 @@ src/workshop/question-levels.ts     les liens entre une question et une notion d
 src/workshop/report.ts              ce que partagent ces rapports : branche, transaction en lecture seule, affichage
 ```
 
-| Commande (racine)                                    | Script du workspace                                                  |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm check:css-vars`                                | `check:css-vars`, lancé aussi par la CI (`.github/workflows/ci.yml`) |
-| `pnpm sample-titles`                                 | `sample-titles`                                                      |
-| `pnpm refused-sheets` (`main`)                       | `refused-sheets:main` ; `refused-sheets` pour `dev`                  |
-| `pnpm refused-questions` (`main`)                    | `refused-questions:main` ; `refused-questions` pour `dev`            |
-| `pnpm question-levels` (`main`)                      | `question-levels:main` ; `question-levels` pour `dev`                |
+| Commande (racine)                 | Script du workspace                                                  |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `pnpm check:css-vars`             | `check:css-vars`, lancé aussi par la CI (`.github/workflows/ci.yml`) |
+| `pnpm sample-titles`              | `sample-titles`                                                      |
+| `pnpm refused-sheets` (`main`)    | `refused-sheets:main` ; `refused-sheets:dev` pour `dev`              |
+| `pnpm refused-questions` (`main`) | `refused-questions:main` ; `refused-questions:dev` pour `dev`        |
+| `pnpm question-levels` (`main`)   | `question-levels:main` ; `question-levels:dev` pour `dev`            |
 
 Pas d'étape de build. Les scripts autonomes passent par Node, qui exécute le TypeScript directement
 (`node src/<script>.ts`) : leur code s'en tient à la syntaxe qu'il sait effacer (pas d'`enum`, pas de `namespace`). Ceux
@@ -30,8 +30,8 @@ Deux rapports donnent le nombre de fiches ou de questions par statut, puis les d
 d'abord, avec leurs notions et le motif complet :
 
 ```zsh
-pnpm refused-sheets                      # fiches, sur main
-pnpm refused-questions --limit 5         # questions, sur main, les 5 dernières
+pnpm refused-sheets:dev                      # fiches, sur main
+pnpm refused-questions:dev --limit 5         # questions, sur main, les 5 dernières
 ```
 
 - **`main` est la branche à lire** : c'est là qu'écrivent les ateliers, et c'est elle que lisent les commandes de la
@@ -53,8 +53,8 @@ Chaque notion liée à une question de la banque est du niveau de la question
 contredisent :
 
 ```zsh
-pnpm question-levels                                  # sur main
-pnpm --filter @terramath/scripts question-levels      # sur dev
+pnpm question-levels                                      # sur main
+pnpm --filter @terramath/scripts question-levels:dev      # sur dev
 ```
 
 Les liens sont groupés par domaine, puis le total ; le code de sortie vaut 1 s'il y en a au moins un, 0 sinon :
