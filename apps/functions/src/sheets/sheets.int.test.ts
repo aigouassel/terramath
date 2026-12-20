@@ -17,6 +17,18 @@ const historyOf = (tx: Db, sheetId: string) =>
     .where(eq(sheetVerification.sheetId, sheetId))
     .orderBy(asc(sheetVerification.createdAt), asc(sheetVerification.id));
 
+/**
+ * A notion without any sheet, in the first domain the workshop covers: the brief always has a
+ * notion to offer, even once every notion of the dev branch has its sheets.
+ */
+const aNotionToWrite = (tx: Db) =>
+  tx.insert(notion).values({
+    slug: 'workshop-test-notion',
+    domain: 'real-analysis',
+    level: 'L1-L2',
+    title: 'Notion de test de l’atelier',
+  });
+
 /** A sound sheet of this kind for this notion. */
 const sheetOf = (
   notion: string,
@@ -53,6 +65,7 @@ describe('the sheet workshop against the database', () => {
   it('takes a sheet from the brief to the verifier: refused with its reason, written again, then verified, each verdict kept', async () => {
     await inRolledBackTransaction(async (tx) => {
       const call = bankOn(tx);
+      await aNotionToWrite(tx);
 
       const brief = await (
         await call('GET', '/sheets/brief', 'writer-key')
@@ -164,6 +177,7 @@ describe('the sheet workshop against the database', () => {
     await inRolledBackTransaction(async (tx) => {
       const call = bankOn(tx);
       const workshop = new DrizzleSheetWorkshopRepository(tx);
+      await aNotionToWrite(tx);
       const brief = await (
         await call('GET', '/sheets/brief', 'writer-key')
       ).json();

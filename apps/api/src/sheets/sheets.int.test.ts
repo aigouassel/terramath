@@ -1,5 +1,5 @@
 import { NotionDetail, SheetDetail, SheetLibrary, type SheetStatus } from "@terramath/sdk";
-import { asc, eq, notExists } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction } from "../../test/db.ts";
@@ -24,17 +24,17 @@ afterAll(async () => {
 type Target = { id: string; slug: string };
 
 /**
- * A notion with no sheet at all yet, so the test owns its slots: chosen in the database rather
- * than named, since the bank keeps gaining sheets.
+ * A notion with no sheet at all, so the test owns its slots: inserted in the test's transaction,
+ * since the bank of the dev branch may hold a sheet of every kind for every notion.
  */
+let freeNotions = 0;
 async function freeNotion(tx: Db): Promise<Target> {
+  freeNotions += 1;
   const [target] = await tx
-    .select({ id: notion.id, slug: notion.slug })
-    .from(notion)
-    .where(notExists(tx.select({ id: sheet.id }).from(sheet).where(eq(sheet.notionId, notion.id))))
-    .orderBy(asc(notion.slug))
-    .limit(1);
-  if (!target) throw new Error("no notion without a sheet: run db:seed-notions");
+    .insert(notion)
+    .values({ slug: `sheet-test-notion-${freeNotions}`, domain: "real-analysis", level: "L1-L2", title: "Notion de test des fiches" })
+    .returning({ id: notion.id, slug: notion.slug });
+  if (!target) throw new Error("Could not insert the test notion");
   return target;
 }
 
