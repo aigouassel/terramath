@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
+    "functions:deploy": "pnpm --filter @terramath/functions deploy:main && pnpm --filter @terramath/functions deploy:dev",
     "typecheck": "pnpm -r typecheck",
     "check:css-vars": "pnpm --filter @terramath/scripts check:css-vars",
     "sample-titles": "pnpm --filter @terramath/scripts sample-titles",
