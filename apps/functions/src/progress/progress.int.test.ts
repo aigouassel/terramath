@@ -37,7 +37,6 @@ describe('the progress report against the database', () => {
         notionId: target.id,
         kind: 'course',
         status: 'refused',
-        refusalReason: 'Progress test, never in the bank.',
         content: {
           intro: 'Progress test.',
           definitions: [{ term: 'T', statement: 'S' }],

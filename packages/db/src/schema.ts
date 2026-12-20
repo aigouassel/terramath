@@ -456,7 +456,10 @@ export const sheet = pgTable(
     content: jsonb("content").$type<SheetBody["content"]>().notNull(),
     // `pending` by default: a write that forgets the status gives a sheet nobody is served.
     status: sheetStatusEnum("status").notNull().default("pending"),
-    // Why the verifier refused it: given to the writer, who writes the sheet again.
+    /**
+     * No longer read nor written: the reasons live in `sheet_verification`. Dropped by a later
+     * migration, once the deployed bank function no longer writes it.
+     */
     refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
@@ -465,6 +468,28 @@ export const sheet = pgTable(
     index("sheet_notion_idx").on(t.notionId),
     // The bank holds one sheet per notion and kind, whatever its status.
     uniqueIndex("sheet_notion_kind_idx").on(t.notionId, t.kind),
-    check("sheet_refusal_reason_check", sql`(${t.refusalReason} is not null) = (${t.status} = 'refused')`),
+  ],
+);
+
+/**
+ * Every verdict of the verification workshop on a sheet, oldest first: the history of its checks,
+ * where `sheet.status` is only the current state. A refusal says why, at any length. A refused
+ * sheet is written again in place: the lines of one sheet judge its successive contents.
+ */
+export const sheetVerification = pgTable(
+  "sheet_verification",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sheetId: uuid("sheet_id")
+      .notNull()
+      .references(() => sheet.id, { onDelete: "cascade" }),
+    outcome: verdictOutcomeEnum("outcome").notNull(),
+    reason: text("reason"),
+    createdAt: timestampNow("created_at"),
+  },
+  (t) => [
+    index("sheet_verification_sheet_idx").on(t.sheetId, t.createdAt),
+    // A reason exactly when the sheet was refused.
+    check("sheet_verification_reason_check", sql`(${t.reason} is not null) = (${t.outcome} = 'refused')`),
   ],
 );

@@ -6,7 +6,8 @@
  *   pnpm refused-sheets:main [--limit n]   (main, where the workshop writes)
  *
  * Only the verdict writes `refused`. A refused sheet the workshop writes again goes back to
- * `pending` and loses its reason: the list holds the sheets refused now, not every past refusal.
+ * `pending`: its refusal stays in `sheet_verification`, but the list holds the sheets refused now,
+ * with their latest reason, not every past refusal.
  * Read-only.
  */
 import { DrizzleSheetWorkshopRepository } from '@terramath/db/study';

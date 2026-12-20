@@ -164,7 +164,8 @@ second rédacteur est la tâche de vérification, qui accepte la fiche ou la ref
 notion           id, slug, domain, level, title        vocabulaire partagé
 notion_link      from_notion_id → to_notion_id, kind   le graphe (prerequisite | related)
 question_notion  question_id ↔ notion_id               une question touche plusieurs notions
-sheet            id, notion_id, kind, content (jsonb), status, refusal_reason, created_at, updated_at
+sheet               id, notion_id, kind, content (jsonb), status, created_at, updated_at
+sheet_verification  id, sheet_id, outcome, reason, created_at   l'historique des verdicts de l'atelier
 ```
 
 - `content` suit le schéma partagé de son type (`packages/sdk/src/sheet.ts`, `SheetBody`) : la base ne sait
@@ -172,7 +173,13 @@ sheet            id, notion_id, kind, content (jsonb), status, refusal_reason, c
 - La banque garde **une fiche par notion et par type**, quel que soit son statut : index unique sur
   `(notion_id, kind)`. Une notion qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
 - `status` (`pending`, `verified`, `refused`) vaut `pending` par défaut : une écriture qui l'oublie ne sert
-  rien. `refusal_reason` est rempli si et seulement si la fiche est refusée (contrainte `check`).
+  rien.
+- **Chaque verdict de l'atelier est gardé** dans `sheet_verification` : la fiche, `verified` ou `refused`, et
+  le motif d'un refus, un texte libre (obligatoire pour un refus, absent sinon : contrainte
+  `sheet_verification_reason_check`). Le statut de la fiche est l'état courant ; cette table en est
+  l'historique. Une fiche refusée est réécrite sur place : les lignes d'une même fiche jugent ses contenus
+  successifs, et seul le dernier est gardé. Pas de niveau : c'est celui de la notion. Les refus d'avant
+  cette table y ont été repris, datés de leur verdict ; les fiches déjà vérifiées n'y ont pas de ligne.
 - Aucune table existante n'est modifiée.
 
 ## Questions ouvertes

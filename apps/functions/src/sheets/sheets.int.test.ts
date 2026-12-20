@@ -1,9 +1,21 @@
-import { notion, sheet } from '@terramath/db/schema';
+import type { Db } from '@terramath/db';
+import { notion, sheet, sheetVerification } from '@terramath/db/schema';
 import { DrizzleSheetWorkshopRepository } from '@terramath/db/study';
 import type { SheetKind } from '@terramath/sdk';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { bankOn, inRolledBackTransaction } from '../../test/db.ts';
+
+/** The verdicts on a sheet, oldest first. */
+const historyOf = (tx: Db, sheetId: string) =>
+  tx
+    .select({
+      outcome: sheetVerification.outcome,
+      reason: sheetVerification.reason,
+    })
+    .from(sheetVerification)
+    .where(eq(sheetVerification.sheetId, sheetId))
+    .orderBy(asc(sheetVerification.createdAt), asc(sheetVerification.id));
 
 /** A sound sheet of this kind for this notion. */
 const sheetOf = (
@@ -38,7 +50,7 @@ const sheetOf = (
       };
 
 describe('the sheet workshop against the database', () => {
-  it('takes a sheet from the brief to the verifier: refused with its reason, written again, then verified', async () => {
+  it('takes a sheet from the brief to the verifier: refused with its reason, written again, then verified, each verdict kept', async () => {
     await inRolledBackTransaction(async (tx) => {
       const call = bankOn(tx);
 
@@ -58,11 +70,8 @@ describe('the sheet workshop against the database', () => {
       expect(first.results[0].accepted).toBe(true);
       const id: string = first.results[0].id;
       const [stored] = await tx.select().from(sheet).where(eq(sheet.id, id));
-      expect(stored).toMatchObject({
-        kind,
-        status: 'pending',
-        refusalReason: null,
-      });
+      expect(stored).toMatchObject({ kind, status: 'pending' });
+      expect(await historyOf(tx, id)).toEqual([]);
 
       const pending = await (
         await call('GET', '/sheets/pending', 'verifier-key')
@@ -92,6 +101,9 @@ describe('the sheet workshop against the database', () => {
         { agrees: false, reason: 'Le théorème est faux.' }
       );
       expect(await refused.json()).toEqual({ status: 'refused' });
+      expect(await historyOf(tx, id)).toEqual([
+        { outcome: 'refused', reason: 'Le théorème est faux.' },
+      ]);
       const afterRefusal = await (
         await call('GET', '/sheets/brief', 'writer-key')
       ).json();
@@ -108,10 +120,17 @@ describe('the sheet workshop against the database', () => {
       ).json();
       expect(rewritten.results).toEqual([{ accepted: true, id }]);
       const [replaced] = await tx.select().from(sheet).where(eq(sheet.id, id));
-      expect(replaced).toMatchObject({
-        status: 'pending',
-        refusalReason: null,
-      });
+      expect(replaced!.status).toBe('pending');
+      // Written again: the refusal stays in the history, but no longer in the brief.
+      expect(await historyOf(tx, id)).toHaveLength(1);
+      const afterRewrite = await (
+        await call('GET', '/sheets/brief', 'writer-key')
+      ).json();
+      expect(
+        afterRewrite.notions.find(
+          (n: { slug: string }) => n.slug === target.slug
+        )?.refusals ?? []
+      ).not.toContainEqual(expect.objectContaining({ kind }));
 
       const verified = await call(
         'POST',
@@ -122,6 +141,14 @@ describe('the sheet workshop against the database', () => {
       expect(await verified.json()).toEqual({ status: 'verified' });
       const [settled] = await tx.select().from(sheet).where(eq(sheet.id, id));
       expect(settled!.status).toBe('verified');
+      // Postgres's now() is the transaction's: both verdicts share a date, the id orders them
+      // only by chance. Compare as a set.
+      expect(await historyOf(tx, id)).toEqual(
+        expect.arrayContaining([
+          { outcome: 'refused', reason: 'Le théorème est faux.' },
+          { outcome: 'verified', reason: null },
+        ])
+      );
       // Settled once: it is no longer pending.
       expect(
         (

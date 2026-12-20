@@ -54,7 +54,7 @@ D'accord : `{ "agrees": true }`
 
 Pas d'accord : `{ "agrees": false, "reason": "…" }`
 
-`reason` est en français, en une à quatre phrases, précis et utile à qui réécrira la fiche : nomme l'élément fautif par son chemin et dis ce qui ne va pas (« theorems.2 : il manque l'hypothèse de continuité sur $[a, b]$, sans laquelle $x \mapsto 1/x$ sur $]0, 1]$ est un contre-exemple. », « workedExample : le déterminant vaut $-2$, pas $2$, donc la conclusion s'inverse. »). Pas de formule vague comme « fiche incorrecte ». 2 000 caractères au plus.
+`reason` est en français, aussi détaillé qu'il le faut, précis et utile à qui réécrira la fiche : nomme l'élément fautif par son chemin et dis ce qui ne va pas (« theorems.2 : il manque l'hypothèse de continuité sur $[a, b]$, sans laquelle $x \mapsto 1/x$ sur $]0, 1]$ est un contre-exemple. », « workedExample : le déterminant vaut $-2$, pas $2$, donc la conclusion s'inverse. »). Pas de formule vague comme « fiche incorrecte ». 10 000 caractères au plus.
 
 **Fabrique le corps JSON avec un script Python écrit dans un fichier**, puis exécute ce fichier. Le LaTeX contient des `$` et des barres obliques inverses : le shell remplace `$a` par du vide entre guillemets doubles, et seul un sérialiseur échappe correctement les `\`. Écris donc le script avec un heredoc dont le délimiteur est entre apostrophes, et mets le texte dans une chaîne brute (`r"…"`) :
 

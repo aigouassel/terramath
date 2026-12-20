@@ -50,7 +50,7 @@ try {
           )
           .onConflictDoUpdate({
             target: [sheet.notionId, sheet.kind],
-            set: { content: sql`excluded.content`, status: "verified", refusalReason: null, updatedAt: sql`now()` },
+            set: { content: sql`excluded.content`, status: "verified", updatedAt: sql`now()` },
           })
           .returning({ created: sql<boolean>`(xmax = 0)` }),
       );

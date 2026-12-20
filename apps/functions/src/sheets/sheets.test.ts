@@ -122,6 +122,16 @@ describe('the sheet workshop', () => {
     expect(await res.json()).toEqual({ status: 'refused' });
   });
 
+  it('takes a detailed reason, up to 10,000 characters', async () => {
+    const verdict = (reason: string) =>
+      call('POST', `/sheets/pending/${SHEET}/verdict`, 'verifier-key', {
+        agrees: false,
+        reason,
+      });
+    expect((await verdict('x'.repeat(10_000))).status).toBe(200);
+    expect((await verdict('x'.repeat(10_001))).status).toBe(400);
+  });
+
   it('requires a reason to refuse, and knows no sheet under an id that is not pending, or not an id', async () => {
     expect(
       (

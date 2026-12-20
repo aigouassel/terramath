@@ -22,7 +22,7 @@ dans les tâches, les règles mécaniques dans la fonction. Son code et son dép
 | --- | --- | --- |
 | `pending` | déposée par la tâche de rédaction, pas encore relue | non |
 | `verified` | relue et acceptée, ou écrite à la main | oui |
-| `refused` | relue et refusée, avec son motif (`sheet.refusal_reason`) | non |
+| `refused` | relue et refusée, avec son motif (dans `sheet_verification`) | non |
 
 - **Servie** veut dire lue par la page de sa notion, par `GET /api/sheets/:id` et par la bibliothèque. Une
   fiche en attente ou refusée n'existe pour aucune d'elles.
@@ -92,11 +92,16 @@ tâche relit la fiche et refait chaque calcul, comme le second rédacteur des fi
    depuis sa réécriture), **en entier** : notion, prérequis de la notion, type et contenu.
 2. **`POST /sheets/pending/:id/verdict`** : `{ "agrees": true }` rend la fiche `verified` ;
    `{ "agrees": false, "reason": … }` la rend `refused`, et le motif est gardé, puis donné à la tâche de
-   rédaction par le brief suivant.
+   rédaction par le brief suivant. Le motif est un texte libre, aussi détaillé qu'il le faut : 10 000
+   caractères au plus.
 
 - **Une fiche se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
   (`404 sheet_not_pending`).
 - Un refus sans motif est refusé (`400 invalid_body`).
+- **Chaque verdict est gardé** dans l'historique de la fiche (`sheet_verification`,
+  [Modèle de données](study-sheets.md#modèle-de-données)). Une fiche refusée puis réécrite garde son refus
+  dans l'historique, mais le brief ne le donne plus : seul compte le dernier refus d'une fiche encore
+  `refused`.
 
 ## Les fiches de `main`
 

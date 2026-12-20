@@ -13,7 +13,7 @@ import {
 import { SheetBody } from "@terramath/sdk";
 import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
-import { notion, notionLink, sheet } from "../schema.ts";
+import { notion, notionLink, sheet, sheetVerification } from "../schema.ts";
 
 const notionColumns = { id: notion.id, slug: notion.slug, title: notion.title, level: notion.level, domain: notion.domain };
 
@@ -25,12 +25,14 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
   constructor(private readonly db: Db) {}
 
   async lackingSheets(): Promise<NotionLackingSheets[]> {
+    const latest = this.latestRefusals();
     // The whole graph is a few hundred notions: read it once, judge here.
     const [notions, sheets, prerequisitesOf] = await Promise.all([
       this.db.select(notionColumns).from(notion).orderBy(asc(notion.slug)),
       this.db
-        .select({ notionId: sheet.notionId, kind: sheet.kind, status: sheet.status, reason: sheet.refusalReason })
-        .from(sheet),
+        .select({ notionId: sheet.notionId, kind: sheet.kind, status: sheet.status, reason: latest.reason })
+        .from(sheet)
+        .leftJoin(latest, eq(latest.sheetId, sheet.id)),
       this.prerequisitesOf(),
     ]);
     return notions.flatMap((n): NotionLackingSheets[] => {
@@ -72,7 +74,7 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
           // Only a refused sheet gives way: a verified or pending one is never overwritten.
           .onConflictDoUpdate({
             target: [sheet.notionId, sheet.kind],
-            set: { content: s.content, status: "pending", refusalReason: null, updatedAt: sql`now()` },
+            set: { content: s.content, status: "pending", updatedAt: sql`now()` },
             setWhere: eq(sheet.status, "refused"),
           })
           .returning({ id: sheet.id });
@@ -105,17 +107,19 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
   }
 
   async settle(sheetId: string, verdict: SheetVerdict): Promise<boolean> {
-    // One statement: two verdicts on the same sheet cannot both find it pending.
-    const settled = await this.db
-      .update(sheet)
-      .set(
-        verdict.agrees
-          ? { status: "verified", updatedAt: sql`now()` }
-          : { status: "refused", refusalReason: verdict.reason, updatedAt: sql`now()` },
-      )
-      .where(and(eq(sheet.id, sheetId), eq(sheet.status, "pending")))
-      .returning({ id: sheet.id });
-    return settled.length === 1;
+    return this.db.transaction(async (tx) => {
+      // One statement: two verdicts on the same sheet cannot both find it pending.
+      const [settled] = await tx
+        .update(sheet)
+        .set({ status: verdict.agrees ? "verified" : "refused", updatedAt: sql`now()` })
+        .where(and(eq(sheet.id, sheetId), eq(sheet.status, "pending")))
+        .returning({ id: sheet.id });
+      if (!settled) return false;
+      await tx
+        .insert(sheetVerification)
+        .values({ sheetId, ...(verdict.agrees ? { outcome: "verified" } : { outcome: "refused", reason: verdict.reason }) });
+      return true;
+    });
   }
 
   async countByStatus(): Promise<SheetStatusCounts> {
@@ -127,18 +131,36 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
   }
 
   async refused(limit: number): Promise<RefusedSheet[]> {
+    const latest = this.latestRefusals();
     const rows = await this.db
-      .select({ id: sheet.id, kind: sheet.kind, notion: notionColumns, reason: sheet.refusalReason, refusedAt: sheet.updatedAt })
+      .select({ id: sheet.id, kind: sheet.kind, notion: notionColumns, reason: latest.reason, refusedAt: latest.refusedAt })
       .from(sheet)
       .innerJoin(notion, eq(notion.id, sheet.notionId))
+      .innerJoin(latest, eq(latest.sheetId, sheet.id))
       .where(eq(sheet.status, "refused"))
-      // A verdict stamps updated_at: it is the moment of the refusal.
-      .orderBy(desc(sheet.updatedAt), desc(sheet.id))
+      .orderBy(desc(latest.refusedAt), desc(sheet.id))
       .limit(limit);
     return rows.flatMap(({ reason, notion: n, ...r }) =>
-      // sheet_refusal_reason_check: a refused sheet always has its reason.
+      // sheet_verification_reason_check: a refusal always has its reason.
       reason === null ? [] : [{ ...r, notion: plain(n), reason }],
     );
+  }
+
+  /**
+   * The latest refusal of each sheet ever refused, from the history. It is the one that stands
+   * only while the sheet is `refused`: a sheet written again since is pending or verified.
+   */
+  private latestRefusals() {
+    return this.db
+      .selectDistinctOn([sheetVerification.sheetId], {
+        sheetId: sheetVerification.sheetId,
+        reason: sheetVerification.reason,
+        refusedAt: sheetVerification.createdAt,
+      })
+      .from(sheetVerification)
+      .where(eq(sheetVerification.outcome, "refused"))
+      .orderBy(sheetVerification.sheetId, desc(sheetVerification.createdAt))
+      .as("latest_refusal");
   }
 
   /** Notion id → the notions it needs first (its incoming `prerequisite` links), by slug. */

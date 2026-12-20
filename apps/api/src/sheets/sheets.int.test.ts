@@ -47,7 +47,6 @@ async function insertSheet(tx: Db, target: Target, status: SheetStatus = "verifi
       kind: "method",
       content: TAYLOR_EXPANSIONS_METHOD.content,
       status,
-      refusalReason: status === "refused" ? "Faux." : null,
     })
     .returning({ id: sheet.id });
   return row!.id;

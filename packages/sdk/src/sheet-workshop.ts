@@ -26,6 +26,6 @@ export type SheetSubmissionRejection = z.infer<typeof SheetSubmissionRejection>;
 /** The verifier's verdict on a sheet. No ticket: a sheet has no answer to give first. A refusal says why. */
 export const SheetVerdictBody = z.discriminatedUnion("agrees", [
   z.object({ agrees: z.literal(true) }),
-  z.object({ agrees: z.literal(false), reason: z.string().trim().min(1).max(2_000) }),
+  z.object({ agrees: z.literal(false), reason: z.string().trim().min(1).max(10_000) }),
 ]);
 export type SheetVerdictBody = z.infer<typeof SheetVerdictBody>;
