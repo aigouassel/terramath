@@ -1,6 +1,7 @@
 import { latestMigration } from "@terramath/db";
 import type { Level } from "@terramath/domain/curriculum";
 import postgres from "postgres";
+import { rowsOfCopied } from "./copied-rows.ts";
 import { linksToCopy, type MisleveledCopy } from "./notion-links.ts";
 
 /*
@@ -17,7 +18,8 @@ import { linksToCopy, type MisleveledCopy } from "./notion-links.ts";
  * `pnpm db:migrate:main`): the copy refuses otherwise.
  *
  * Idempotent: a question keeps its id on both branches, and one already on main (same id, or
- * same level, domain and statement) is left alone. Only the bank is copied: quizzes and
+ * same level, domain and statement) is left alone, with its references and verdicts: only the
+ * questions this copy inserts bring theirs (a revision on main may have replaced them). Only the bank is copied: quizzes and
  * tutoring sessions belong to accounts, and each Neon branch has its own.
  */
 
@@ -76,16 +78,17 @@ try {
   const questions = await source`
     select id, domain, level, statement, solution, explanation, status, created_at
     from question order by created_at, id`;
-  const references = await source`
-    select id, question_id, title, url, source, scope, note from reference order by id`;
-  const verifications = await source`
-    select id, question_id, level, outcome, reason, created_at from question_verification order by created_at, id`;
+  const references = await source<{ id: string; question_id: string; title: string; url: string; source: string; scope: string; note: string | null }[]>`
+    select id::text as id, question_id::text as question_id, title, url, source, scope, note from reference order by id`;
+  const verifications = await source<{ id: string; question_id: string; level: string; outcome: string; reason: string | null; created_at: Date }[]>`
+    select id::text as id, question_id::text as question_id, level, outcome, reason, created_at
+    from question_verification order by created_at, id`;
   const notionLinks = await source<{ questionId: string; slug: string }[]>`
     select qn.question_id::text as "questionId", n.slug from question_notion qn join notion n on n.id = qn.notion_id
     order by qn.question_id, n.slug`;
 
   const { copiedQuestions, copiedReferences, copiedVerifications, copiedLinks } = await target.begin(async (tx) => {
-    let copiedQuestions = 0;
+    const copied = new Set<string>();
     for (const q of questions) {
       const inserted = await tx`
         insert into question (id, domain, level, statement, solution, explanation, status, created_at)
@@ -96,28 +99,25 @@ try {
           where id = ${q.id}::uuid
              or (level = ${q.level}::level and domain = ${q.domain}::domain and statement = ${q.statement})
         )
-        returning id`;
-      copiedQuestions += inserted.length;
+        returning id::text as id`;
+      for (const row of inserted) copied.add(String(row.id));
     }
+    const copiedQuestions = copied.size;
 
     let copiedReferences = 0;
-    for (const r of references) {
-      // Only for questions present on main under the same id (a skipped duplicate has its own).
+    for (const r of rowsOfCopied(references, copied)) {
       const inserted = await tx`
         insert into reference (id, question_id, title, url, source, scope, note)
-        select ${r.id}::uuid, ${r.question_id}::uuid, ${r.title}, ${r.url}, ${r.source}, ${r.scope}::scope, ${r.note}
-        where exists (select 1 from question where id = ${r.question_id}::uuid)
+        values (${r.id}::uuid, ${r.question_id}::uuid, ${r.title}, ${r.url}, ${r.source}, ${r.scope}::scope, ${r.note})
         on conflict (id) do nothing
         returning id`;
       copiedReferences += inserted.length;
     }
     let copiedVerifications = 0;
-    for (const v of verifications) {
-      // Like references: only for questions present on main under the same id.
+    for (const v of rowsOfCopied(verifications, copied)) {
       const inserted = await tx`
         insert into question_verification (id, question_id, level, outcome, reason, created_at)
-        select ${v.id}::uuid, ${v.question_id}::uuid, ${v.level}::level, ${v.outcome}::verdict_outcome, ${v.reason}, ${v.created_at}
-        where exists (select 1 from question where id = ${v.question_id}::uuid)
+        values (${v.id}::uuid, ${v.question_id}::uuid, ${v.level}::level, ${v.outcome}::verdict_outcome, ${v.reason}, ${v.created_at})
         on conflict (id) do nothing
         returning id`;
       copiedVerifications += inserted.length;

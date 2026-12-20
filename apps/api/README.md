@@ -71,7 +71,9 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions, références,
   si un lien vers une notion lierait une question à une notion d'un autre niveau : il les liste
   ([les notions d'une question](../../docs/question-bank.md#les-notions-dune-question)).
 - La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
-  énoncé) est ignorée.
+  énoncé) est ignorée, **avec ses références et ses verdicts** : seules les questions que la copie insère
+  apportent les leurs. Une [révision](#réviser-des-questions) faite sur `main` garde ainsi ses nouvelles
+  références, même si `dev` a encore l'ancienne version de la question.
 - Seules les questions de la banque sont copiées (`question`, `reference`) : quiz et séances de tutorat
   dépendent des comptes, propres à chaque branche, et les fiches de l'atelier s'écrivent sur `main`.
 - **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
