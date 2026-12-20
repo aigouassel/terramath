@@ -58,3 +58,16 @@ Reporté parce que ça ouvre la porte à une dimension sociale (profils, utilisa
 connaissent et se suivent) qui dépasse le premier jalon.
 
 Suivi : [#26](https://github.com/aigouassel/terramath/issues/26), fermée.
+
+## Exercices qui s'appuient sur une notion
+
+L'onglet Exercices d'une notion ne montre que les questions liées directement à elle, toutes de son niveau
+(une question n'est liée qu'à des notions de son niveau). Une
+notion de L1–L2 pourrait montrer aussi, à part, **les exercices des niveaux suivants qui s'appuient sur
+elle** : ceux dont une notion l'a parmi ses prérequis, en remontant le [graphe](notions.md).
+
+Rien à lier de plus : l'information est déjà dans le graphe des prérequis, elle se calcule.
+
+Questions que ça soulève : jusqu'où remonter (prérequis directs, ou toute la chaîne) ? Combien d'exercices
+montrer, et dans quel ordre ? Où les placer sans brouiller l'onglet Exercices (une section « Pour aller plus
+loin », un lien) ?
