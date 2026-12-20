@@ -58,7 +58,7 @@ Fields:
 export function writerPrompt(slot: Slot, avoid: readonly string[], rejected: readonly Rejection[]): string {
   const parts = [describeSlot(slot)];
   if (slot.notion) {
-    parts.push("The exercise must work on this notion: solving it has to use the notion, not merely mention it.");
+    parts.push("The exercise must work on this notion: the notion has to be necessary to solve it, or the statement has to impose it explicitly (\"Using …\"). Never write an exercise that a noticeably simpler path solves without the notion.");
   }
   if (avoid.length > 0) {
     parts.push(

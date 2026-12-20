@@ -170,7 +170,11 @@ vérification d'un quiz, sur une seule question :
 1. **Ce que Claude évite** : au plus 20 énoncés de la banque, ceux de la notion d'abord, puis ceux de son
    domaine et de son niveau, du plus récent au plus ancien ; les questions refusées n'y figurent pas.
 2. **Rédaction** dans le domaine et au niveau de la notion, dont le titre est donné à Claude : l'exercice
-   doit s'en servir, pas seulement la citer.
+   doit **travailler** la notion, c'est-à-dire qu'elle y soit nécessaire (aucun chemin nettement plus simple
+   vers la réponse) ou imposée par l'énoncé (« À l'aide du théorème des résidus, calculer… »). Rien dans
+   l'app n'impose une méthode (le [tuteur](tutoring.md#ancré-sur-la-solution-de-la-banque) accepte toute
+   méthode correcte), si bien qu'un exercice qui se contourne n'entraîne pas sa notion. C'est la règle que
+   suivent aussi le rédacteur et le vérificateur de l'[atelier de questions](question-workshop.md).
 3. **Vérification à l'aveugle**, trois brouillons au plus, chaque refus renvoyé au rédacteur.
 4. **Le coût est enregistré** dans `claude_usage` (colonne `draw_id`), quelle que soit l'issue, avant que le
    tirage quitte `generating`.

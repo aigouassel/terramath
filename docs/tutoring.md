@@ -93,6 +93,12 @@ indépendante. Il s'en sert comme référence, pas comme seul chemin : une méth
 l'étudiant est suivie, pas ramenée de force à celle de la banque. Il refait lui-même chaque calcul de
 l'étudiant avant de dire qu'il est juste.
 
+Quand l'énoncé impose une méthode (« À l'aide de… », c'est ainsi qu'un exercice peut
+[travailler une notion](exercises.md#ce-que-fait-un-tirage) qu'un autre chemin contournerait), le tuteur
+oriente l'étudiant vers elle. S'il prend un autre chemin correct, le tuteur continue de l'aider sur ce
+chemin : il rappelle au plus une fois que l'énoncé demande la méthode imposée, sans jamais le bloquer ni le
+déclarer faux pour cette raison. Son rôle est d'aider l'étudiant, pas de faire respecter la consigne.
+
 ### Guider sans donner la réponse
 
 - **Par paliers** : d'abord une question qui fait avancer (« que sais-tu d'un idéal premier ? »), puis un

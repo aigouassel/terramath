@@ -32,7 +32,7 @@ fait les appels. Pour une question à générer :
 
 Pour un [exercice tiré sur une notion](../../docs/exercises.md#ce-que-fait-un-tirage), le `Slot` porte aussi le
 titre de la notion (`notion`) : les trois étapes le nomment, et le rédacteur reçoit en plus la consigne que
-l'exercice s'en serve vraiment. Le domaine et le niveau sont alors ceux de la notion.
+l'exercice la travaille vraiment (la règle est dans [Exercices](../../docs/exercises.md#ce-que-fait-un-tirage)). Le domaine et le niveau sont alors ceux de la notion.
 
 ## Le tuteur
 

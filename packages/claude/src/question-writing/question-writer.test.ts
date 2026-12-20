@@ -40,6 +40,7 @@ describe("write", () => {
     const [drawn, plain] = requests.map((r) => JSON.stringify(r));
     expect(drawn).toContain("Notion: Séries de Riemann.");
     expect(drawn).toContain("must work on this notion");
+    expect(drawn).toContain("noticeably simpler path");
     expect(plain).not.toContain("Notion:");
   });
 
