@@ -1,3 +1,4 @@
+import type { Level } from "../../curriculum.ts";
 import type { BankCell, Reference } from "../types.ts";
 
 /**
@@ -22,4 +23,10 @@ export interface RevisionRepository {
    * too when the revision gives some. `false`: no such question.
    */
   revise(questionId: string, revision: QuestionRevision): Promise<boolean>;
+  /** The statement of a question; `null`: no such question. */
+  statementOf(questionId: string): Promise<string | null>;
+  /** The levels of the notions a question is linked to, one per link; empty: none. */
+  notionLevelsOf(questionId: string): Promise<Level[]>;
+  /** Puts a question at another level and makes it `pending`. `false`: no such question. */
+  move(questionId: string, level: Level): Promise<boolean>;
 }

@@ -120,6 +120,27 @@ notion de la question), ou pour reformuler une question écrite à la main.
   aussi dans son fichier : `db:seed-bank` reconnaît une question à son niveau, son domaine et son énoncé, et
   réinsérerait l'ancienne formulation à côté de la nouvelle.
 
+### Changer des questions de niveau
+
+`db:move-questions:main <fichier.json>` place des questions de la banque au niveau de leurs notions et les remet
+en `pending`. Elles gardent leur identifiant, leur formulation, leurs notions et leurs verdicts. La règle :
+[Changer une question de niveau](../../docs/question-bank.md#changer-une-question-de-niveau).
+
+**Le fichier** est un tableau JSON de `{ "id": "<uuid>", "level": "L1-L2" | "L3" | "M1" | "M2" }`.
+
+- **Le fichier est refusé en entier, sans rien écrire**, s'il est mal formé (JSON invalide, tableau vide, champ
+  manquant ou inconnu, niveau inconnu, `id` qui n'est pas un UUID, même question deux fois).
+- Sinon, une ligne par question : `moved`, `not_found`, `same_level`, `notion_level_mismatch` (une de ses
+  notions est d'un autre niveau) ou `duplicate`. Le script sort en erreur si l'une n'a pas été déplacée.
+- **Une question écrite à la main** se déplace d'abord en base, sur `dev` et sur `main`, **puis** dans son
+  fichier : dans l'autre ordre, `db:seed-bank` verrait une question nouvelle et l'insérerait une seconde fois.
+
+### Une question écrite à la main, à vérifier
+
+Une question de `src/db/notion-questions/` marquée `pending: true` est insérée en `pending` par `db:seed-bank`,
+et non en `verified` : la tâche de vérification de l'[atelier](../../docs/question-workshop.md) la juge
+d'abord. C'est le cas d'une question rédigée par une session Claude plutôt que vérifiée à la main.
+
 ### Remettre dev à jour depuis main
 
 Les questions écrites sur `main` (production, atelier) n'arrivent pas seules sur `dev`. Pour les y retrouver,
@@ -145,9 +166,10 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 | `db:migrate` / `db:migrate:main` | applique les migrations en attente sur `dev` / sur `main` |
 | `db:copy-bank` | copie la banque de questions de `dev` vers `main`, avec leurs références, leurs verdicts et leurs notions ([notions.md](../../docs/notions.md)) |
 | `db:seed <email>` | (ré)initialise 3 quiz d'exemple pour un compte |
-| `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` |
+| `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/`, en `verified` (en `pending` si elles le demandent) |
 | `db:seed-notions` / `db:seed-notions:main` | synchronise le graphe de notions de `src/db/notions/` |
 | `db:revise-questions` / `db:revise-questions:main <fichier.json>` | donne une nouvelle formulation à des questions de la banque et les remet en `pending` ([Réviser des questions](#réviser-des-questions)) |
+| `db:move-questions` / `db:move-questions:main <fichier.json>` | place des questions au niveau de leurs notions et les remet en `pending` ([Changer des questions de niveau](#changer-des-questions-de-niveau)) |
 | `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/`, en `verified` ; celles de l'[atelier de fiches](../../docs/sheet-workshop.md) ne sont pas touchées, sauf celle de même notion et de même type, remplacée |
 | `db:backfill-quiz-titles` (`:main`) | donne un titre aux quiz qui n'en ont pas |
 | `db:studio` | explorateur Drizzle Studio |
@@ -161,8 +183,8 @@ pnpm test --project api:int    # contre la branche dev
 
 | Projet | Ce qui est testé | Besoins |
 | --- | --- | --- |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et du graphe réel, liens vers les notions que copie `db:copy-bank` (et leurs niveaux). | aucun (clés générées en test) |
-| `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches ; la révision d'une question. | `apps/api/.env` (branche `dev`) et le compte de test |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et de déplacement, et du graphe réel, liens vers les notions que copie `db:copy-bank` (et leurs niveaux). | aucun (clés générées en test) |
+| `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches ; la révision et le déplacement d'une question. | `apps/api/.env` (branche `dev`) et le compte de test |
 
 - **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
   (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.

@@ -7,6 +7,8 @@
  * Nothing is inserted unless every question passes the shared schema and every reference URL
  * loads (`urlLoads`, the bank function's rule): the product never shows a link that does not work.
  * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
+ * A question is inserted `verified` (checked by hand), or `pending` when it says so (`pending: true`
+ * in notion-questions/): the blind verifier then judges it.
  */
 import { LEVELS, Question } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
@@ -17,10 +19,11 @@ import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
 import { question } from "@terramath/db/schema";
 
 // The notions of a notion question are linked by db:seed-notions, not stored with the question.
-const BANK_QUESTIONS: NewQuestion[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.map(({ notions: _, ...q }) => q)];
+type Seeded = NewQuestion & { pending?: true };
+const BANK_QUESTIONS: Seeded[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.map(({ notions: _, ...q }) => q)];
 
 try {
-  for (const q of BANK_QUESTIONS) Question.parse({ ...q, references: q.references ?? [] });
+  for (const { pending: _, ...q } of BANK_QUESTIONS) Question.parse({ ...q, references: q.references ?? [] });
   const perLevel = LEVELS.map((level) => `${level}: ${BANK_QUESTIONS.filter((q) => q.level === level).length}`);
   console.log(`${BANK_QUESTIONS.length} questions (${perLevel.join(", ")}).`);
 
@@ -38,7 +41,7 @@ try {
   }
   console.log(`✓ ${urls.length} reference URLs load.`);
 
-  const fresh: NewQuestion[] = [];
+  const fresh: Seeded[] = [];
   for (const q of BANK_QUESTIONS) {
     const existing = await db
       .select({ id: question.id })
@@ -47,8 +50,16 @@ try {
       .limit(1);
     if (existing.length === 0) fresh.push(q);
   }
-  const ids = await db.transaction((tx) => addToBank(tx, fresh, "verified"));
-  console.log(`✓ ${ids.length} question(s) added to the dev bank, ${BANK_QUESTIONS.length - ids.length} already there.`);
+  const strip = (qs: Seeded[]): NewQuestion[] => qs.map(({ pending: _, ...q }) => q);
+  const toVerify = fresh.filter((q) => q.pending);
+  const ids = await db.transaction(async (tx) => [
+    ...(await addToBank(tx, strip(fresh.filter((q) => !q.pending)), "verified")),
+    ...(await addToBank(tx, strip(toVerify), "pending")),
+  ]);
+  console.log(
+    `✓ ${ids.length} question(s) added to the dev bank (${toVerify.length} pending, for the verifier), ` +
+      `${BANK_QUESTIONS.length - ids.length} already there.`,
+  );
 } finally {
   await sqlClient.end();
 }

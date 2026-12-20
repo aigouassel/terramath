@@ -1,7 +1,8 @@
+import type { Level } from "@terramath/domain/curriculum";
 import type { BankCell, QuestionRevision, RevisionRepository } from "@terramath/domain/quiz";
 import { and, eq, ne } from "drizzle-orm";
 import type { Db } from "../client.ts";
-import { question, reference } from "../schema.ts";
+import { notion, question, questionNotion, reference } from "../schema.ts";
 
 /** The bank as a revision rewrites it, in Postgres with Drizzle. */
 export class DrizzleRevisionRepository implements RevisionRepository {
@@ -40,5 +41,28 @@ export class DrizzleRevisionRepository implements RevisionRepository {
       }
       return true;
     });
+  }
+
+  async statementOf(questionId: string): Promise<string | null> {
+    const [found] = await this.db.select({ statement: question.statement }).from(question).where(eq(question.id, questionId));
+    return found?.statement ?? null;
+  }
+
+  async notionLevelsOf(questionId: string): Promise<Level[]> {
+    const rows = await this.db
+      .select({ level: notion.level })
+      .from(questionNotion)
+      .innerJoin(notion, eq(notion.id, questionNotion.notionId))
+      .where(eq(questionNotion.questionId, questionId));
+    return rows.map((r) => r.level);
+  }
+
+  async move(questionId: string, level: Level): Promise<boolean> {
+    const moved = await this.db
+      .update(question)
+      .set({ level, status: "pending" })
+      .where(eq(question.id, questionId))
+      .returning({ id: question.id });
+    return moved.length > 0;
   }
 }

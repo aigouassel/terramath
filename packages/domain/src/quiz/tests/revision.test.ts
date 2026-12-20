@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Domain, Level } from "../../curriculum.ts";
 import type { RevisionRepository } from "../repositories/revision-repository.ts";
 import type { QuestionStatus, Reference } from "../types.ts";
+import { moveQuestion } from "../usecases/move-question.ts";
 import { reviseQuestion } from "../usecases/revise-question.ts";
 
 type Stored = {
@@ -23,6 +24,9 @@ const SYLOW: Reference = {
   source: "Wikipédia",
   scope: "topic",
 };
+
+/** The level of each notion the fake bank links to. */
+const NOTION_LEVELS: Record<string, Level> = { "sylow-theorems": "L3", "cauchy-sequence": "L1-L2", "simple-groups": "M1" };
 
 /** The bank in memory: two refused questions of the same cell, and a verified one elsewhere. */
 function fakeBank() {
@@ -73,6 +77,18 @@ function fakeBank() {
       const q = stored.find((s) => s.id === id);
       if (!q) return false;
       Object.assign(q, { statement, solution, explanation, status: "pending" }, references ? { references } : {});
+      return true;
+    },
+    async statementOf(id) {
+      return stored.find((s) => s.id === id)?.statement ?? null;
+    },
+    async notionLevelsOf(id) {
+      return (stored.find((s) => s.id === id)?.notions ?? []).map((slug) => NOTION_LEVELS[slug] ?? "L1-L2");
+    },
+    async move(id, level) {
+      const q = stored.find((s) => s.id === id);
+      if (!q) return false;
+      Object.assign(q, { level, status: "pending" });
       return true;
     },
   };
@@ -137,5 +153,39 @@ describe("revising a bank question", () => {
     expect(stored[0]!.status).toBe("refused");
     expect(await reviseQuestion(bank, "q1", { ...REVISION, statement: stored[2]!.statement })).toBe("revised");
     expect(await reviseQuestion(bank, "q2", { ...REVISION, statement: stored[1]!.statement })).toBe("revised");
+  });
+});
+
+describe("moveQuestion", () => {
+  it("puts a question at the level of its notions and makes it pending, keeping its wording and notions", async () => {
+    const { bank, stored } = fakeBank();
+    stored[0]!.level = "M1";
+    stored[0]!.status = "verified";
+
+    expect(await moveQuestion(bank, "q1", "L3")).toBe("moved");
+    expect(stored[0]).toMatchObject({
+      level: "L3",
+      status: "pending",
+      statement: "Combien de 5-Sylow a un groupe d'ordre 15 ?",
+      notions: ["sylow-theorems"],
+    });
+  });
+
+  it("refuses a level that is not the level of every notion of the question", async () => {
+    const { bank, stored } = fakeBank();
+    stored[0]!.notions = ["sylow-theorems", "simple-groups"];
+
+    expect(await moveQuestion(bank, "q1", "M1")).toBe("notion_level_mismatch");
+    expect(stored[0]).toMatchObject({ level: "L3", status: "refused" });
+  });
+
+  it("names a missing question, a move onto its own level, and a statement the target cell already has", async () => {
+    const { bank, stored } = fakeBank();
+    stored.push({ ...stored[1]!, id: "q4", level: "M1", notions: [] });
+    stored[1]!.notions = [];
+
+    expect(await moveQuestion(bank, "nope", "L3")).toBe("not_found");
+    expect(await moveQuestion(bank, "q1", "L3")).toBe("same_level");
+    expect(await moveQuestion(bank, "q2", "M1")).toBe("duplicate");
   });
 });

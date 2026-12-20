@@ -7,4 +7,11 @@ import type { NewQuestion } from "@terramath/db/quiz";
  * needed, so the question and its notions are written together, before any insert.
  * Content stays in French (user-facing); write it with String.raw.
  */
-export type NotionQuestion = NewQuestion & { notions: [string, ...string[]] };
+export type NotionQuestion = NewQuestion & {
+  notions: [string, ...string[]];
+  /**
+   * Inserted `pending`, for the blind verifier to check first, rather than `verified` like the
+   * questions written and checked by hand: one written by a Claude session, a reformulation.
+   */
+  pending?: true;
+};

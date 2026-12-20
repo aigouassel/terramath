@@ -1,6 +1,6 @@
 import { addToBank, DrizzleRevisionRepository } from "@terramath/db/quiz";
 import { notion, question, questionNotion, questionVerification, reference } from "@terramath/db/schema";
-import { reviseQuestion } from "@terramath/domain/quiz";
+import { moveQuestion, reviseQuestion } from "@terramath/domain/quiz";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { inRolledBackTransaction } from "../../test/db.ts";
@@ -103,6 +103,36 @@ describe("revising a bank question against the database", () => {
       expect(await tx.select().from(question).where(eq(question.id, id))).toEqual([before]);
       // Its own statement is no duplicate: the other question may be revised to keep it.
       expect(await reviseQuestion(bank, other!, { ...REVISION, solution: "z" })).toBe("revised");
+    });
+  });
+});
+
+describe("moving a bank question to another level against the database", () => {
+  it("moves it onto the level of its notions and makes it pending, keeping its wording, notions and verdicts", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { id, notion: itsNotion } = await refusedQuestion(tx);
+      const other = itsNotion.level === "M2" ? "M1" : "M2";
+      // As the old relevelling left it: at another level than its notion.
+      await tx.update(question).set({ level: other, status: "verified" }).where(eq(question.id, id));
+
+      expect(await moveQuestion(new DrizzleRevisionRepository(tx), id, itsNotion.level)).toBe("moved");
+
+      const [moved] = await tx.select().from(question).where(eq(question.id, id));
+      expect(moved).toMatchObject({ level: itsNotion.level, status: "pending", statement: "Revision test: combien de 5-Sylow a un groupe d'ordre 15 ?" });
+      expect(await tx.select({ notionId: questionNotion.notionId }).from(questionNotion).where(eq(questionNotion.questionId, id))).toEqual([
+        { notionId: itsNotion.id },
+      ]);
+      expect(await tx.select().from(questionVerification).where(eq(questionVerification.questionId, id))).toHaveLength(1);
+    });
+  });
+
+  it("writes nothing for a level other than its notions'", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { id, notion: itsNotion } = await refusedQuestion(tx);
+      const [before] = await tx.select().from(question).where(eq(question.id, id));
+
+      expect(await moveQuestion(new DrizzleRevisionRepository(tx), id, itsNotion.level === "M2" ? "M1" : "M2")).toBe("notion_level_mismatch");
+      expect(await tx.select().from(question).where(eq(question.id, id))).toEqual([before]);
     });
   });
 });

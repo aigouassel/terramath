@@ -25,6 +25,7 @@ export * from "./usecases/generate-questions.ts";
 export * from "./usecases/read-exercise.ts";
 export * from "./usecases/read-quiz.ts";
 export * from "./usecases/remove-quiz.ts";
+export * from "./usecases/move-question.ts";
 export * from "./usecases/revise-question.ts";
 export * from "./usecases/run-generation.ts";
 export * from "./usecases/submit-questions.ts";

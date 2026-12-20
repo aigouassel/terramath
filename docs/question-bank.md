@@ -62,17 +62,18 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 
 - **Ce qui écrit `verified`** : la génération d'un quiz et le [tirage d'un exercice](exercises.md#ce-que-fait-un-tirage)
   par l'API, dont chaque question passe la vérification à l'aveugle, et les questions écrites à la main
-  (`db:seed-bank`).
+  (`db:seed-bank`), sauf celles marquées `pending`, que la tâche de vérification juge d'abord.
 - **Ce qui écrit `pending`, puis `verified` ou `refused`** : l'[atelier de questions](question-workshop.md),
   deux tâches Claude planifiées, l'une qui rédige, l'autre qui vérifie.
 - **Ce qui remet une question `refused` en `pending`** : rien, automatiquement. Un refus est définitif, quel
-  que soit son motif, y compris quand il porte sur le niveau. Seule sa [révision](#réviser-une-question), décidée
-  à part (par exemple pour les refus [`Contournable :`](question-workshop.md#la-règle-de-nécessité)), peut la
-  remettre en attente.
+  que soit son motif, y compris quand il porte sur le niveau. Seuls sa [révision](#réviser-une-question) ou son
+  [déplacement](#changer-une-question-de-niveau), décidés à part (par exemple pour les refus
+  [`Contournable :`](question-workshop.md#la-règle-de-nécessité)), peuvent la remettre en attente.
 - **Ce qui écrit `pending` sans vérifier ensuite** : un tirage dont aucun brouillon n'a passé la vérification
   y laisse le dernier. C'est la tâche de vérification de l'atelier qui tranche.
 - **Ce qui remet en `pending` une question de n'importe quel statut** : sa [révision](#réviser-une-question),
-  qui remplace son énoncé, sa solution et son explication.
+  qui remplace son énoncé, sa solution et son explication, et son
+  [déplacement](#changer-une-question-de-niveau) à un autre niveau.
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
   question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
   (`packages/db/src/quiz/bank.ts`) demande le statut à chaque appel.
@@ -104,6 +105,21 @@ pointe vers la question de la banque, pas vers une copie.
 
 Elle se lance par un fichier JSON, avec `db:revise-questions:main` : format et précautions dans le
 [README de l'API](../apps/api/README.md#réviser-des-questions).
+
+## Changer une question de niveau
+
+Le niveau d'une question et ses notions changent ensemble ([les notions d'une question](#les-notions-dune-question)) :
+une question ne se déplace que vers le niveau de toutes ses notions. Le déplacement (`moveQuestion`,
+`packages/domain/src/quiz/usecases/move-question.ts`) :
+
+- **refuse un niveau qui n'est pas celui de chacune de ses notions** (`notion_level_mismatch`) : pour changer
+  de niveau en gardant le même contenu mathématique, on écrit une autre question, liée aux notions de ce niveau ;
+- **remet la question en `pending`** : la tâche de vérification la juge à son nouveau niveau ;
+- **garde** son identifiant, sa formulation, son domaine, ses notions et l'historique de ses verdicts ;
+- **refuse un doublon** : un énoncé déjà porté par une question du niveau visé et du même domaine.
+
+Il sert à remettre en règle une question placée à un autre niveau que ses notions. Il se lance par un fichier
+JSON, avec `db:move-questions:main` : [README de l'API](../apps/api/README.md#changer-des-questions-de-niveau).
 
 ## Composer un quiz
 
