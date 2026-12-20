@@ -32,7 +32,7 @@ export const GROUPS_QUESTIONS: NotionQuestion[] = [
 
   // ── sylow-theorems ──
   {
-    notions: ["sylow-theorems", "symmetric-group"],
+    notions: ["sylow-theorems"],
     level: "L3",
     domain: "groups",
     statement: r`Combien le groupe symétrique $\mathfrak{S}_4$ a-t-il de $3$-sous-groupes de Sylow ?`,
@@ -43,7 +43,7 @@ export const GROUPS_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["sylow-theorems", "simple-groups"],
+    notions: ["sylow-theorems"],
     level: "L3",
     domain: "groups",
     statement: r`Un groupe d'ordre $56$ peut-il être simple ?`,
@@ -57,7 +57,7 @@ export const GROUPS_QUESTIONS: NotionQuestion[] = [
 
   // ── simple-groups ──
   {
-    notions: ["simple-groups", "alternating-group"],
+    notions: ["simple-groups"],
     level: "M1",
     domain: "groups",
     statement: r`Combien le groupe alterné $\mathfrak{A}_5$ a-t-il de classes de conjugaison ?`,
@@ -69,7 +69,7 @@ export const GROUPS_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["simple-groups", "sylow-theorems"],
+    notions: ["simple-groups"],
     level: "M1",
     domain: "groups",
     statement: r`Un groupe d'ordre $48$ peut-il être simple ?`,

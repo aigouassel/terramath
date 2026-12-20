@@ -69,7 +69,7 @@ export const LINEAR_ALGEBRA_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["similarity-invariants", "nilpotent-endomorphisms"],
+    notions: ["similarity-invariants"],
     level: "M1",
     domain: "linear-algebra",
     statement: r`Deux matrices nilpotentes de $\mathcal{M}_4(\mathbb{C})$ de même rang sont-elles nécessairement semblables ?`,

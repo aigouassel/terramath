@@ -335,7 +335,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "L3",
+    level: "L1-L2",
     domain: "differential-calculus",
     statement: r`La fonction $f(x,y) = \dfrac{xy}{x^2 + y^2}$, prolongée par $f(0,0) = 0$, est-elle continue en $(0,0)$ ?`,
     solution: r`Non.`,
@@ -469,7 +469,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "functional-analysis",
     statement: r`L'espace $C([0,1])$ des fonctions continues, muni de la norme $\|f\|_1 = \int_0^1 |f|$, est-il complet ?`,
     solution: r`Non.`,
@@ -502,7 +502,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "measure-and-integration",
     statement: r`Une fonction continue $f \in L^1(\mathbb{R})$ tend-elle nécessairement vers $0$ en $+\infty$ ?`,
     solution: r`Non.`,
@@ -513,7 +513,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "measure-and-integration",
     statement: r`L'ensemble triadique de Cantor est-il de mesure de Lebesgue nulle ? Est-il dénombrable ?`,
     solution: r`Il est de mesure nulle et non dénombrable.`,
@@ -535,7 +535,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "complex-analysis",
     statement: r`Calculer $\displaystyle\int_0^{+\infty} \frac{\sin x}{x}\,dx$ (intégrale impropre).`,
     solution: r`$\dfrac{\pi}{2}$`,
@@ -623,7 +623,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "groups",
     statement: r`Combien le groupe alterné $\mathfrak{A}_5$ a-t-il de $5$-sous-groupes de Sylow ?`,
     solution: r`$6$`,
@@ -634,7 +634,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "topology",
     statement: r`Le cercle $S^1$ et le segment $[0,1]$ sont-ils homéomorphes ?`,
     solution: r`Non.`,
@@ -645,7 +645,7 @@ export const BANK_QUESTIONS: NewQuestion[] = [
     ],
   },
   {
-    level: "M1",
+    level: "L3",
     domain: "topology",
     statement: r`Un espace métrique compact est-il séparable ?`,
     solution: r`Oui.`,

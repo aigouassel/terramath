@@ -55,7 +55,7 @@ export const PROBABILITY_QUESTIONS: NotionQuestion[] = [
   {
     level: "M1",
     domain: "probability",
-    notions: ["central-limit-theorem", "usual-discrete-laws"],
+    notions: ["central-limit-theorem"],
     statement: r`Déterminer $\displaystyle\lim_{n \to +\infty} e^{-n} \sum_{k=0}^{n} \frac{n^k}{k!}$.`,
     solution: r`$\dfrac{1}{2}$`,
     explanation: r`La somme vaut $P(S_n \leq n)$, où $S_n$ suit la loi de Poisson de paramètre $n$, qui est la loi d'une somme de $n$ variables indépendantes de loi de Poisson de paramètre $1$ (espérance et variance $1$). Par le théorème central limite, $P(S_n \leq n) = P\left(\frac{S_n - n}{\sqrt{n}} \leq 0\right) \to \Phi(0) = \frac{1}{2}$.`,

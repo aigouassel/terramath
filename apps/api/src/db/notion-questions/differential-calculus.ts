@@ -42,7 +42,7 @@ export const DIFFERENTIAL_CALCULUS_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["implicit-function-theorem", "taylor-formulas"],
+    notions: ["implicit-function-theorem"],
     level: "L3",
     domain: "differential-calculus",
     statement: r`L'équation $\sin(xy) + x + y = 0$ définit, au voisinage de $(0, 0)$, $y = \varphi(x)$ avec $\varphi(0) = 0$. Donner le développement limité de $\varphi$ à l'ordre $2$ en $0$.`,

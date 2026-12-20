@@ -43,7 +43,7 @@ export const RINGS_AND_FIELDS_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["finite-fields", "euler-totient"],
+    notions: ["finite-fields"],
     level: "L3",
     domain: "rings-and-fields",
     statement: r`Combien le groupe multiplicatif $\mathbb{F}_{49}^\times$ a-t-il de générateurs ?`,
@@ -57,7 +57,7 @@ export const RINGS_AND_FIELDS_QUESTIONS: NotionQuestion[] = [
 
   // ── galois-correspondence ──
   {
-    notions: ["galois-correspondence", "tower-law"],
+    notions: ["galois-correspondence"],
     level: "M1",
     domain: "rings-and-fields",
     statement: r`Combien l'extension $\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})/\mathbb{Q}$ a-t-elle de corps intermédiaires, $\mathbb{Q}$ et l'extension elle-même compris ?`,
@@ -68,7 +68,7 @@ export const RINGS_AND_FIELDS_QUESTIONS: NotionQuestion[] = [
     ],
   },
   {
-    notions: ["galois-correspondence", "cyclotomic-polynomials"],
+    notions: ["galois-correspondence"],
     level: "M1",
     domain: "rings-and-fields",
     statement: r`Combien le corps $\mathbb{Q}(e^{2i\pi/13})$ a-t-il de sous-corps, $\mathbb{Q}$ et lui-même compris ?`,

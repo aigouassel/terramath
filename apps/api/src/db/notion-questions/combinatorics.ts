@@ -42,7 +42,7 @@ export const COMBINATORICS_QUESTIONS: NotionQuestion[] = [
   {
     level: "L3",
     domain: "combinatorics",
-    notions: ["generating-series", "linear-recurrences"],
+    notions: ["generating-series"],
     statement: r`À l'aide de sa série génératrice, déterminer le terme général de la suite définie par $a_0 = 1$ et $a_{n+1} = 3a_n + 2^n$ pour $n \geq 0$.`,
     solution: r`$a_n = 2 \cdot 3^n - 2^n$`,
     explanation: r`Avec $A(x) = \sum a_n x^n$, la récurrence donne $A(x) - 1 = 3xA(x) + \frac{x}{1 - 2x}$, d'où $A(x) = \frac{1 - x}{(1 - 3x)(1 - 2x)} = \frac{2}{1 - 3x} - \frac{1}{1 - 2x}$. On lit $a_n = 2 \cdot 3^n - 2^n$ ; contrôle : $a_1 = 4$ et $a_2 = 14$.`,
@@ -66,7 +66,7 @@ export const COMBINATORICS_QUESTIONS: NotionQuestion[] = [
   {
     level: "M1",
     domain: "combinatorics",
-    notions: ["probabilistic-method", "expectation-variance"],
+    notions: ["probabilistic-method"],
     statement: r`On colorie chaque arête du graphe complet $K_{10}$ en rouge ou en bleu, uniformément et indépendamment. Quelle est l'espérance du nombre de triangles monochromes ? Qu'en déduit-on ?`,
     solution: r`$30$ ; il existe donc une coloration de $K_{10}$ avec au plus $30$ triangles monochromes.`,
     explanation: r`Chacun des $\binom{10}{3} = 120$ triangles est monochrome avec probabilité $2 \cdot 2^{-3} = \frac{1}{4}$. Par linéarité de l'espérance (sans indépendance), le nombre moyen de triangles monochromes est $\frac{120}{4} = 30$, et une coloration au moins fait aussi bien que la moyenne.`,
