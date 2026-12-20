@@ -45,4 +45,6 @@ export const DRAW_ERRORS = {
   invalidLevel: STUDENT_ERRORS.invalidLevel,
   /** 409, from a domain: it has no notion at that level, a level it does not cover. */
   noNotion: "no_notion_at_level",
+  /** 409: the notion has no sheet yet, or, from a domain, no notion of the programme has one. */
+  noSheet: "no_sheet",
 } as const;

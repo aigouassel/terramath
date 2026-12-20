@@ -118,14 +118,23 @@ export type Exercise = QuestionFormat & { notions: ExerciseNotion[] };
 /** The notion a draw works on. */
 export type DrawNotion = { id: string; slug: string; title: string; domain: Domain; level: Level };
 
+/** A notion a draw is asked on, with how many sheets it has (verified ones, those anyone reads). */
+export type DrawTarget = DrawNotion & { sheets: number };
+
 /** What the background task of a draw needs. */
 export type DrawJob = { drawId: string; userId: string; notion: DrawNotion };
 
-/** A notion a draw from a domain's page may work on, with how many exercises already do (refused ones aside). */
-export type DrawCandidate = DrawNotion & { exercises: number };
+/**
+ * A notion of the programme a draw from a domain's page chooses in, with how many exercises
+ * already work on it (refused ones aside) and how many sheets it has (verified ones).
+ */
+export type DrawCandidate = DrawTarget & { exercises: number };
 
-/** Why a draw can't start. `no_notion`: the domain has no notion at this level. */
-export type DrawRefusal = "unknown_notion" | "no_notion" | "draw_in_progress";
+/**
+ * Why a draw can't start. `no_notion`: the domain has no notion at this level. `no_sheet`: the
+ * notion has no sheet yet, or, from a domain, no notion of the programme has one.
+ */
+export type DrawRefusal = "unknown_notion" | "no_notion" | "no_sheet" | "draw_in_progress";
 
 /** A question for the bank with the notion it works on. */
 export type DrawnQuestion = { notionId: string; question: Slot & Draft & { references?: Reference[] } };

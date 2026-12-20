@@ -1,7 +1,7 @@
 import { ClaudeModule } from "@terramath/claude";
 import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 import { addToBank, DrizzleDrawRepository } from "@terramath/db/quiz";
-import { claudeUsage, exerciseDraw, notion, question, questionNotion, student, studentDomainLevel, userProfile } from "@terramath/db/schema";
+import { claudeUsage, exerciseDraw, notion, question, questionNotion, sheet, student, studentDomainLevel, userProfile } from "@terramath/db/schema";
 import { AnthropicKey, type UsageMeter } from "@terramath/domain/account";
 import { GenerationError, MAX_ATTEMPTS, type Slot } from "@terramath/domain/quiz";
 import { DRAW_ERRORS, LatestDraw, NOTION_ERRORS, NotionDetail } from "@terramath/sdk";
@@ -53,6 +53,20 @@ async function theNotion(tx: Db) {
   const [found] = await tx.select().from(notion).where(eq(notion.slug, SLUG));
   if (!found) throw new Error(`Notion ${SLUG} missing from the dev branch: run db:seed-notions.`);
   return found;
+}
+
+/** Takes the notions' sheets out of the verified ones (back to `pending`): as if they had none yet. */
+async function withoutSheets(tx: Db, notionIds: string[]) {
+  await tx.update(sheet).set({ status: "pending" }).where(inArray(sheet.notionId, notionIds));
+}
+
+/** The notions, among these, that have a verified sheet. */
+async function withSheets(tx: Db, notionIds: string[]): Promise<Set<string>> {
+  const rows = await tx
+    .selectDistinct({ notionId: sheet.notionId })
+    .from(sheet)
+    .where(and(inArray(sheet.notionId, notionIds), eq(sheet.status, "verified")));
+  return new Set(rows.map((r) => r.notionId));
 }
 
 /** The questions on the notion, whatever their status. */
@@ -200,6 +214,19 @@ describe("POST /api/notions/:slug/draws", () => {
     });
   });
 
+  it("refuses a notion that has no sheet yet, and opens nothing", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await withoutSheets(tx, [(await theNotion(tx)).id]);
+
+      const res = await call(tx, "POST", `/notions/${SLUG}/draws`);
+
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: DRAW_ERRORS.noSheet });
+      expect(await latest(tx)).toBeNull();
+    });
+  });
+
   it("answers 404 for a notion that does not exist, and 401 without an account", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
@@ -245,8 +272,11 @@ describe("POST /api/domains/:domain/draws", () => {
       // Neither a favourite, nor the student's level, nor the one kept for the domain: the level asked decides.
       await asStudent(tx, ["groups"], "M1", "L3");
       const programme = await tx.select().from(notion).where(and(eq(notion.domain, DOMAIN), eq(notion.level, "L1-L2")));
-      // Every notion of the programme but one gets an exercise more than it.
-      const [spared, ...others] = programme;
+      // Every notion of the programme but one with a sheet gets an exercise more than it.
+      const sheeted = await withSheets(tx, programme.map((n) => n.id));
+      const spared = programme.find((n) => sheeted.has(n.id));
+      if (!spared) throw new Error(`No ${DOMAIN} notion of L1-L2 has a verified sheet on the dev branch: run db:seed-sheets.`);
+      const others = programme.filter((n) => n !== spared);
       const linked = await tx.select({ notionId: questionNotion.notionId }).from(questionNotion).where(inArray(questionNotion.notionId, programme.map((n) => n.id)));
       const count = (id: string) => linked.filter((l) => l.notionId === id).length;
       const most = Math.max(...programme.map((n) => count(n.id)));
@@ -261,12 +291,26 @@ describe("POST /api/domains/:domain/draws", () => {
       const res = await drawFrom(tx, DOMAIN, { level: "L1-L2" }, { runInBackground: background.runInBackground });
 
       expect(res.status).toBe(202);
-      expect(await res.json()).toMatchObject({ status: "generating", notion: { slug: spared!.slug, domain: DOMAIN, level: "L1-L2" } });
+      expect(await res.json()).toMatchObject({ status: "generating", notion: { slug: spared.slug, domain: DOMAIN, level: "L1-L2" } });
       await background.settle();
       const draw = await latest(tx);
-      expect(draw).toMatchObject({ status: "ready", notion: { slug: spared!.slug } });
-      const onSpared = await questionsOn(tx, spared!.id);
+      expect(draw).toMatchObject({ status: "ready", notion: { slug: spared.slug } });
+      const onSpared = await questionsOn(tx, spared.id);
       expect(onSpared.some((q) => draw?.status === "ready" && q.id === draw.exerciseId && q.status === "verified")).toBe(true);
+    });
+  });
+
+  it("never draws on a notion without a sheet, and refuses a programme where none has one", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const programme = await tx.select().from(notion).where(and(eq(notion.domain, DOMAIN), eq(notion.level, "L1-L2")));
+      await withoutSheets(tx, programme.map((n) => n.id));
+
+      const res = await drawFrom(tx, DOMAIN, { level: "L1-L2" });
+
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: DRAW_ERRORS.noSheet });
+      expect(await latest(tx)).toBeNull();
     });
   });
 

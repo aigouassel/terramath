@@ -111,7 +111,7 @@ export function NotionPage() {
             onChange={(next) => setParams(tabParams(next), { replace: true })}
           />
           {tab === 'exercises' ? (
-            <Exercises notion={notion} exercises={exercises} />
+            <Exercises notion={notion} exercises={exercises} canDraw={sheets.length > 0} />
           ) : sheet ? (
             <SheetContent key={sheet.id} id={sheet.id} />
           ) : (
@@ -170,9 +170,10 @@ const EXERCISE_COLUMNS: DataTableColumn<NotionExercise>[] = [
 /**
  * The exercises tab: the exercises that touch the notion (verified bank questions), one statement
  * per row; the row leads to the exercise's page, where its solution is. Under them, drawing a new
- * one, which Claude writes, so it works even before the first exercise.
+ * one, which Claude writes, so it works even before the first exercise; but only on a notion that
+ * has a sheet (the API refuses the others, `canDrawOn` in the domain).
  */
-function Exercises({ notion, exercises }: { notion: NotionNode; exercises: NotionExercise[] }) {
+function Exercises({ notion, exercises, canDraw }: { notion: NotionNode; exercises: NotionExercise[]; canDraw: boolean }) {
   return (
     <>
       {exercises.length === 0 ? (
@@ -187,7 +188,7 @@ function Exercises({ notion, exercises }: { notion: NotionNode; exercises: Notio
           rowHref={(e) => `/exercice/${e.id}`}
         />
       )}
-      <DrawExercise on={{ kind: "notion", notion }} />
+      {canDraw && <DrawExercise on={{ kind: "notion", notion }} />}
     </>
   );
 }

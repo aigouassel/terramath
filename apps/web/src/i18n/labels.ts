@@ -166,6 +166,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Claude rédige déjà un exercice : attends qu'il ait fini.";
     case DRAW_ERRORS.noNotion:
       return "Ce domaine n'a pas encore de notion à ce niveau.";
+    case DRAW_ERRORS.noSheet:
+      return "Pas encore de fiche ici : Claude ne rédige un exercice que sur une notion qui a sa fiche.";
     case QUIZ_ERRORS.generationInProgress:
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:

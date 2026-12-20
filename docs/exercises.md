@@ -99,12 +99,17 @@ Tirer, c'est faire rédiger un nouvel exercice par Claude. Cela coûte une gén�
   programme de ce niveau, et l'exercice porte sur elle. Que le domaine soit préféré ou non n'y change rien.
 - **Nulle part ailleurs.**
 
+**Jamais sur une notion sans fiche** : Claude ne rédige un exercice que sur une notion qui a au moins une
+fiche vérifiée, un cours ou une méthode (`canDrawOn`, `packages/domain/src/quiz/entities/pick-draw-notion.ts`).
+Les deux routes refusent sinon par `409 no_sheet`.
+
 L'étudiant attend la génération **et** la vérification : un exercice tiré n'apparaît, pour lui comme pour les
 autres, qu'une fois vérifié. Une fois vérifié, il rejoint la banque et sert à tout le monde.
 
 ### Depuis la page d'une notion
 
-Dans l'onglet « Exercices » de la notion, sous la liste (`apps/web/src/exercises/DrawExercise.tsx`) :
+Dans l'onglet « Exercices » de la notion, sous la liste (`apps/web/src/exercises/DrawExercise.tsx`), si la
+notion a une fiche ; sans fiche, l'onglet n'offre pas de tirage :
 
 - **Un étudiant connecté, avec sa clé** voit le bouton « Tirer un exercice », et une phrase qui dit que le
   tirage utilise sa clé et que son coût s'affichera sur place.
@@ -135,8 +140,8 @@ notion. Trois différences :
 - **Les deux conditions** : un compte, et un niveau que le domaine couvre. La page envoie le niveau
   qu'elle montre ; un niveau sans notion n'a pas de programme où choisir, et rien n'est tiré
   (`startDomainDraw`, `packages/domain/src/quiz/usecases/draw-exercise.ts`).
-- **La notion est choisie par le code** (`pickDrawNotion`) : dans le programme du niveau, une de celles qui
-  ont le moins d'exercices (refusés mis à part), au hasard entre elles, pour que la banque se remplisse
+- **La notion est choisie par le code** (`pickDrawNotion`) : dans le programme du niveau, parmi les notions
+  qui ont une fiche, une de celles qui ont le moins d'exercices (refusés mis à part), au hasard entre elles, pour que la banque se remplisse
   partout. Le tirage est ensuite exactement celui de cette notion ; la page dit sur laquelle Claude rédige,
   puis sur laquelle porte l'exercice.
 - **C'est une action secondaire** de la page : la place d'action principale reste au
@@ -145,6 +150,7 @@ notion. Trois différences :
 `POST /api/domains/:domain/draws` (compte requis), avec le corps `{ "level": "L3" }` (`DomainDrawInput`),
 répond comme la route d'une notion, et refuse en plus par `400 invalid_level` sans niveau valide,
 `409 no_notion_at_level` si le domaine n'a aucune notion à ce niveau (un niveau qu'il ne couvre pas),
+`409 no_sheet` si aucune notion du programme n'a encore de fiche (la page affiche alors l'erreur sous le bouton),
 `404 domain_not_found` pour un domaine inconnu. Dans la réponse
 comme dans `GET /api/draws/latest`, `notion` porte `{ slug, title, domain, level }`.
 
@@ -153,7 +159,8 @@ comme dans `GET /api/draws/latest`, `notion` porte `{ slug, title, domain, level
 `POST /api/notions/:slug/draws` (compte requis) ouvre le tirage et répond `202` avec
 `{ id, notion, status: "generating" }`, puis Claude travaille en tâche de fond, sur la clé de
 l'étudiant. La route refuse par `409 anthropic_key_required` sans clé, `409 draw_in_progress` si un tirage
-est déjà en cours, `404 notion_not_found` pour une notion inconnue. `GET /api/draws/latest` donne le dernier
+est déjà en cours, `409 no_sheet` pour une notion qui n'a pas encore de fiche, `404 notion_not_found` pour une
+notion inconnue. `GET /api/draws/latest` donne le dernier
 tirage de l'utilisateur, `{ draw }` (`null` s'il n'a jamais tiré) : `generating`, `ready` avec `exerciseId` et
 `usage`, ou `failed` avec `failure` et `usage`.
 

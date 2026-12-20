@@ -1,19 +1,27 @@
 import type { Domain, Level } from "@terramath/domain/curriculum";
-import type { DrawCandidate, DrawNotion, DrawRepository, DrawView, DrawnQuestion, GenerationFailure, QuestionStatus } from "@terramath/domain/quiz";
+import type { DrawCandidate, DrawNotion, DrawRepository, DrawTarget, DrawView, DrawnQuestion, GenerationFailure, QuestionStatus } from "@terramath/domain/quiz";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
-import { claudeUsage, exerciseDraw, notion, question, questionNotion } from "../schema.ts";
+import { claudeUsage, exerciseDraw, notion, question, questionNotion, sheet } from "../schema.ts";
 import { addToBank } from "./bank.ts";
+
+/**
+ * How many verified sheets the notion has, those anyone reads on its page: over a left join on
+ * `sheet`, grouped by notion. Distinct, since the join may repeat a sheet (one row per question).
+ */
+const verifiedSheets = sql<number>`(count(distinct ${sheet.id}) filter (where ${sheet.status} = 'verified'))::int`;
 
 /** The draws of exercises, in Postgres with Drizzle. */
 export class DrizzleDrawRepository implements DrawRepository {
   constructor(private readonly db: Db) {}
 
-  async notion(slug: string): Promise<DrawNotion | null> {
+  async notion(slug: string): Promise<DrawTarget | null> {
     const [found] = await this.db
-      .select({ id: notion.id, slug: notion.slug, title: notion.title, domain: notion.domain, level: notion.level })
+      .select({ id: notion.id, slug: notion.slug, title: notion.title, domain: notion.domain, level: notion.level, sheets: verifiedSheets })
       .from(notion)
-      .where(eq(notion.slug, slug));
+      .leftJoin(sheet, eq(sheet.notionId, notion.id))
+      .where(eq(notion.slug, slug))
+      .groupBy(notion.id);
     return found ?? null;
   }
 
@@ -26,11 +34,13 @@ export class DrizzleDrawRepository implements DrawRepository {
         domain: notion.domain,
         level: notion.level,
         // Pending ones count: an exercise awaiting its check already works on the notion.
-        exercises: sql<number>`(count(${question.id}) filter (where ${question.status} <> 'refused'))::int`,
+        exercises: sql<number>`(count(distinct ${question.id}) filter (where ${question.status} <> 'refused'))::int`,
+        sheets: verifiedSheets,
       })
       .from(notion)
       .leftJoin(questionNotion, eq(questionNotion.notionId, notion.id))
       .leftJoin(question, eq(question.id, questionNotion.questionId))
+      .leftJoin(sheet, eq(sheet.notionId, notion.id))
       .where(and(eq(notion.domain, domain), eq(notion.level, level)))
       .groupBy(notion.id)
       .orderBy(notion.slug);

@@ -221,6 +221,7 @@ export function createApp(deps: AppDeps) {
   function launchDraw(c: Context<AuthEnv>, apiKey: string, job: DrawJob | DrawRefusal) {
     if (job === "unknown_notion") return c.json({ error: NOTION_ERRORS.notFound }, 404);
     if (job === "no_notion") return c.json({ error: DRAW_ERRORS.noNotion }, 409);
+    if (job === "no_sheet") return c.json({ error: DRAW_ERRORS.noSheet }, 409);
     if (job === "draw_in_progress") return c.json({ error: DRAW_ERRORS.inProgress }, 409);
 
     const meter = new UsageMeter();

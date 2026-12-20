@@ -2,7 +2,7 @@ import type { UsageMeter } from "../../account/entities/usage-meter.ts";
 import type { UsageRepository } from "../../account/repositories/usage-repository.ts";
 import type { DrawRepository } from "../repositories/draw-repository.ts";
 import type { Domain, Level } from "../../curriculum.ts";
-import { pickDrawNotion } from "../entities/pick-draw-notion.ts";
+import { canDrawOn, pickDrawNotion } from "../entities/pick-draw-notion.ts";
 import type { ClassifyFailure, DrawJob, DrawRefusal, DrawView, QuestionWriter, Slot, WritingOutcome } from "../types.ts";
 import { writeVerified } from "./generate-questions.ts";
 import { AVOID_PER_SLOT } from "./run-generation.ts";
@@ -13,18 +13,24 @@ import { AVOID_PER_SLOT } from "./run-generation.ts";
  * check agrees with it, like any generated question: it then serves everyone.
  */
 
-/** Opens a draw on a notion: the job to run in the background, or why it can't start. */
+/**
+ * Opens a draw on a notion: the job to run in the background, or why it can't start. A notion
+ * without a sheet gets none (`canDrawOn`).
+ */
 export async function startDraw(draws: DrawRepository, userId: string, notionSlug: string): Promise<DrawJob | DrawRefusal> {
-  const notion = await draws.notion(notionSlug);
-  if (!notion) return "unknown_notion";
+  const target = await draws.notion(notionSlug);
+  if (!target) return "unknown_notion";
+  if (!canDrawOn(target)) return "no_sheet";
+  const { sheets: _, ...notion } = target;
   const drawId = await draws.open(userId, notion.id);
   return drawId ? { drawId, userId, notion } : "draw_in_progress";
 }
 
 /**
  * Opens a draw from a domain's page, at the level the page shows: the code chooses the notion in
- * the programme of that level (`pickDrawNotion`), and the draw is then the one of that notion. A
- * level the domain does not cover has no programme: nothing is drawn (`no_notion`).
+ * the programme of that level (`pickDrawNotion`), among its notions that have a sheet, and the
+ * draw is then the one of that notion. A level the domain does not cover has no programme:
+ * nothing is drawn (`no_notion`); nor when none of its notions has a sheet yet (`no_sheet`).
  */
 export async function startDomainDraw(
   draws: DrawRepository,
@@ -32,9 +38,11 @@ export async function startDomainDraw(
   programme: { domain: Domain; level: Level },
   random: () => number = Math.random,
 ): Promise<DrawJob | DrawRefusal> {
-  const picked = pickDrawNotion(await draws.candidates(programme.domain, programme.level), random);
-  if (!picked) return "no_notion";
-  const { exercises: _, ...notion } = picked;
+  const programmeNotions = await draws.candidates(programme.domain, programme.level);
+  if (programmeNotions.length === 0) return "no_notion";
+  const picked = pickDrawNotion(programmeNotions.filter(canDrawOn), random);
+  if (!picked) return "no_sheet";
+  const { exercises: _, sheets: __, ...notion } = picked;
   const drawId = await draws.open(userId, notion.id);
   return drawId ? { drawId, userId, notion } : "draw_in_progress";
 }
