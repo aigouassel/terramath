@@ -1,4 +1,4 @@
-import { EXERCISE_ERRORS, type QuestionStatus } from "@terramath/sdk";
+import { EXERCISE_ERRORS, LEVELS, type Level, type QuestionStatus } from "@terramath/sdk";
 import { asc } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
@@ -98,11 +98,12 @@ describe("GET /api/exercises", () => {
 
       expect(res.status).toBe(200);
       expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
-      const { exercises } = (await res.json()) as { exercises: { id: string; level: string }[] };
+      const { exercises } = (await res.json()) as { exercises: { id: string; level: Level }[] };
       expect(exercises.find((e) => e.id === verified)).toEqual({ id: verified, level: "L3", domain: "groups", statement: "Exercise statement" });
       expect(exercises.filter((e) => hidden.includes(e.id))).toEqual([]);
-      // By level: the order of the programme.
-      const levels = exercises.map((e) => ["L1-L2", "L3", "M1"].indexOf(e.level));
+      // By level: the order of the programme, every level of it.
+      const levels = exercises.map((e) => LEVELS.indexOf(e.level));
+      expect(levels).not.toContain(-1);
       expect(levels).toEqual([...levels].sort((a, b) => a - b));
     });
   });
