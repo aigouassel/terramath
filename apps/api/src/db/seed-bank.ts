@@ -5,14 +5,14 @@
  * Then `pnpm db:migrate:main` and `pnpm db:copy-bank` bring them to main.
  *
  * Nothing is inserted unless every question passes the shared schema and every reference URL
- * loads (`urlLoads`, the bank function's rule): the product never shows a link that does not work.
+ * loads (`loads`, the bank function's rule): the product never shows a link that does not work.
  * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
  * A question is inserted `verified` (checked by hand), or `pending` when it says so (`pending: true`
  * in notion-questions/): the blind verifier then judges it.
  */
 import { LEVELS, Question } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
-import { addToBank, urlLoads, type NewQuestion } from "@terramath/db/quiz";
+import { addToBank, loads, urlAnswer, type NewQuestion } from "@terramath/db/quiz";
 import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";
 import { db, sqlClient } from "./client.ts";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
@@ -32,8 +32,8 @@ try {
   // A few at a time: polite to the sites, still quick.
   for (let i = 0; i < urls.length; i += 8) {
     const batch = urls.slice(i, i + 8);
-    const results = await Promise.all(batch.map(urlLoads));
-    batch.forEach((url, j) => results[j] || broken.push(url));
+    const answered = await Promise.all(batch.map(async (url) => ({ url, answer: await urlAnswer(url) })));
+    for (const { url, answer } of answered) if (!loads(answer)) broken.push(`${answer}  ${url}`);
   }
   if (broken.length > 0) {
     console.error(`✗ ${broken.length} reference URL(s) do not load, nothing inserted:\n${broken.join("\n")}`);

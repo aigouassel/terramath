@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createDb } from "@terramath/db";
-import { DrizzleRevisionRepository, urlLoads } from "@terramath/db/quiz";
+import { DrizzleRevisionRepository, loads, urlAnswer } from "@terramath/db/quiz";
 import { reviseQuestion } from "@terramath/domain/quiz";
 import { parseRevisions } from "./revisions.ts";
 
@@ -40,7 +40,8 @@ if ("errors" in parsed) {
 
 // The rule of db:seed-bank and of the bank function: the product never shows a link that does not work.
 const urls = [...new Set(parsed.entries.flatMap((e) => (e.references ?? []).map((r) => r.url)))];
-const broken = (await Promise.all(urls.map(async (u) => ((await urlLoads(u)) ? null : u)))).filter((u) => u !== null);
+const answered = await Promise.all(urls.map(async (url) => ({ url, answer: await urlAnswer(url) })));
+const broken = answered.filter(({ answer }) => !loads(answer)).map(({ url, answer }) => `${answer}  ${url}`);
 if (broken.length > 0) {
   console.error(`Reference URLs that do not load, nothing written:\n  ${broken.join("\n  ")}`);
   process.exit(1);
