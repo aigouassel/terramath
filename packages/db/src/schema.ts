@@ -456,11 +456,6 @@ export const sheet = pgTable(
     content: jsonb("content").$type<SheetBody["content"]>().notNull(),
     // `pending` by default: a write that forgets the status gives a sheet nobody is served.
     status: sheetStatusEnum("status").notNull().default("pending"),
-    /**
-     * No longer read nor written: the reasons live in `sheet_verification`. Dropped by a later
-     * migration, once the deployed bank function no longer writes it.
-     */
-    refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
   },
