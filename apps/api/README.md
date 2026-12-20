@@ -77,6 +77,46 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions, références,
 - **Fiches** : après les notions, `db:seed-sheets` puis `db:seed-sheets:main`.
 - Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
 
+### Réviser des questions
+
+`db:revise-questions:main <fichier.json>` donne une nouvelle formulation à des questions de la banque et les
+remet en `pending` : la tâche de vérification de l'atelier les jugera à nouveau. Elles gardent leur
+identifiant, leur niveau, leur domaine, leurs notions et leurs verdicts. La règle :
+[Réviser une question](../../docs/question-bank.md#réviser-une-question).
+
+**Quand** : après un refus dont le motif commence par `Contournable :` (un chemin plus simple contourne la
+notion de la question), ou pour reformuler une question écrite à la main.
+
+**Le fichier** est un tableau JSON, le contenu en français, stocké tel quel :
+
+```json
+[
+  {
+    "id": "0b6f1f9e-7d1c-4a4e-9f43-2f1a3c5d7e90",
+    "statement": "Montrer qu'un groupe d'ordre 15 est cyclique.",
+    "solution": "Il est isomorphe à $\\mathbb{Z}/15\\mathbb{Z}$.",
+    "explanation": "Ses sous-groupes de Sylow sont uniques, donc distingués…",
+    "references": [{ "title": "…", "url": "https://…", "source": "…", "scope": "topic" }]
+  }
+]
+```
+
+- `references` est facultatif : absent, les références de la question restent ; donné (1 à 4), il les
+  remplace toutes.
+- **Le fichier est refusé en entier, sans rien écrire**, s'il est mal formé (JSON invalide, tableau vide,
+  champ manquant ou inconnu, `id` qui n'est pas un UUID, même question deux fois) ou si une URL de référence
+  ne répond pas.
+- Sinon, une ligne par question : `revised`, `not_found` (aucune question de cet `id`), `blank` (énoncé,
+  solution ou explication vide) ou `duplicate` (une autre question du même niveau et du même domaine a déjà
+  cet énoncé). Chaque question est révisée dans sa propre transaction ; le script sort en erreur si l'une
+  n'a pas été révisée.
+- Un chemin relatif se lit depuis le dossier où la commande est tapée.
+- **Sur `main`** : c'est là que vit la banque. Une révision faite sur `dev` (`db:revise-questions`) n'y monte
+  pas : `db:copy-bank` ignore une question que `main` a déjà.
+- **Une question écrite à la main** (`src/db/bank-questions.ts` ou `src/db/notion-questions/`) se corrige
+  aussi dans son fichier : `db:seed-bank` reconnaît une question à son niveau, son domaine et son énoncé, et
+  réinsérerait l'ancienne formulation à côté de la nouvelle.
+
 ### Remettre dev à jour depuis main
 
 Les questions écrites sur `main` (production, atelier) n'arrivent pas seules sur `dev`. Pour les y retrouver,
@@ -104,6 +144,7 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 | `db:seed <email>` | (ré)initialise 3 quiz d'exemple pour un compte |
 | `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` |
 | `db:seed-notions` / `db:seed-notions:main` | synchronise le graphe de notions de `src/db/notions/` |
+| `db:revise-questions` / `db:revise-questions:main <fichier.json>` | donne une nouvelle formulation à des questions de la banque et les remet en `pending` ([Réviser des questions](#réviser-des-questions)) |
 | `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/`, en `verified` ; celles de l'[atelier de fiches](../../docs/sheet-workshop.md) ne sont pas touchées, sauf celle de même notion et de même type, remplacée |
 | `db:backfill-quiz-titles` (`:main`) | donne un titre aux quiz qui n'en ont pas |
 | `db:studio` | explorateur Drizzle Studio |
@@ -117,8 +158,8 @@ pnpm test --project api:int    # contre la branche dev
 
 | Projet | Ce qui est testé | Besoins |
 | --- | --- | --- |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel, rythme des tâches de fond, liens vers les notions que copie `db:copy-bank`. | aucun (clés générées en test) |
-| `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et du graphe réel, rythme des tâches de fond, liens vers les notions que copie `db:copy-bank`. | aucun (clés générées en test) |
+| `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches ; la révision d'une question. | `apps/api/.env` (branche `dev`) et le compte de test |
 
 - **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
   (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.

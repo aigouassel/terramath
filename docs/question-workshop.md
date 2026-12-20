@@ -41,7 +41,7 @@ Ce que la tâche lit avant d'écrire :
 - **`notions`** : les notions de ces cases, celles sans aucune question d'abord.
 - **`statements`** : tous les énoncés déjà présents dans ces cases, quel que soit leur statut.
 - **`refusals`** : les 10 derniers refus de ces cases, les plus récents d'abord, chacun avec sa case, son énoncé,
-  ses notions et le motif de la tâche de vérification. Une question refusée n'est jamais réécrite : son motif
+  ses notions et le motif de la tâche de vérification. La tâche ne réécrit jamais une question refusée : son motif
   sert de leçon pour la case, pour ne pas refaire la même erreur (un exercice trop élémentaire pour son niveau,
   un calcul faux dans l'explication).
 
@@ -102,7 +102,9 @@ pas son prompt :
 - **Une question refusée reste dans la banque**, jamais servie. Son énoncé compte toujours comme connu : elle
   n'est pas réécrite à l'identique. Son motif est donné à la tâche de rédaction par le brief (`refusals`).
 - **Un motif n'a aucun effet propre** : quel qu'il soit, même s'il conteste le niveau, la question reste
-  refusée à son niveau. Rien ne la reclasse ni ne la remet en attente.
+  refusée à son niveau. Rien ne la reclasse ni ne la remet en attente d'elle-même.
+- **Une question refusée parce qu'elle se contourne** (motif `Contournable : …`) se corrige à la main : sa
+  [révision](question-bank.md#réviser-une-question) lui donne une nouvelle formulation et la remet en `pending`.
 
 ## La règle de nécessité
 

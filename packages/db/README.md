@@ -25,7 +25,7 @@ drizzle/               les migrations SQL et leur journal
 | `@terramath/db` | `createDb`, `Db`, `latestMigration` |
 | `@terramath/db/schema` | les tables et les enums |
 | `@terramath/db/account` | `DrizzleAnthropicKeyRepository`, `DrizzleProfileRepository`, `DrizzleUsageRepository`, `Keyring`, `SealedSecret` |
-| `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleTutoringRepository`, `DrizzleGenerationRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
+| `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleRevisionRepository`, `DrizzleTutoringRepository`, `DrizzleGenerationRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
 | `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleSheetWorkshopRepository`, `DrizzleStudentRepository` |
 
 ## Conventions

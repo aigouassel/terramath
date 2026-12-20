@@ -41,11 +41,13 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 - **Ce qui écrit `pending`, puis `verified` ou `refused`** : l'[atelier de questions](question-workshop.md),
   deux tâches Claude planifiées, l'une qui rédige, l'autre qui vérifie.
 - **Ce qui remet une question `refused` en `pending`** : rien, automatiquement. Un refus est définitif, quel
-  que soit son motif, y compris quand il porte sur le niveau. Seule une réécriture de son énoncé, décidée à
-  part (par exemple pour les refus [`Contournable :`](question-workshop.md#la-règle-de-nécessité)), peut la
+  que soit son motif, y compris quand il porte sur le niveau. Seule sa [révision](#réviser-une-question), décidée
+  à part (par exemple pour les refus [`Contournable :`](question-workshop.md#la-règle-de-nécessité)), peut la
   remettre en attente.
 - **Ce qui écrit `pending` sans vérifier ensuite** : un tirage dont aucun brouillon n'a passé la vérification
   y laisse le dernier. C'est la tâche de vérification de l'atelier qui tranche.
+- **Ce qui remet en `pending` une question de n'importe quel statut** : sa [révision](#réviser-une-question),
+  qui remplace son énoncé, sa solution et son explication.
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
   question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
   (`packages/db/src/quiz/bank.ts`) demande le statut à chaque appel.
@@ -56,6 +58,27 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
   leur question ; les questions déjà vérifiées n'y ont pas de ligne.
 - **Seules les `verified` comptent** : la composition d'un quiz ne pioche que parmi elles, et le nombre de
   questions affiché sur la page d'une notion ne compte qu'elles.
+
+## Réviser une question
+
+Une question se **révise** quand sa formulation est en cause, pas sa notion : la tâche de vérification l'a
+refusée parce qu'un chemin plus simple contourne la notion qu'elle travaille (motif commençant par
+`Contournable :`), ou une question écrite à la main gagne à être reformulée. La révision
+(`reviseQuestion`, `packages/domain/src/quiz/usecases/revise-question.ts`) :
+
+- **remplace** l'énoncé, la solution et l'explication, aucun des trois vide ;
+- **remet la question en `pending`**, quel que soit son statut : la nouvelle formulation n'a pas été vérifiée,
+  la tâche de vérification de l'[atelier](question-workshop.md#vérifier-à-laveugle) la juge à nouveau ;
+- **garde** son identifiant, son niveau, son domaine, ses notions et l'historique de ses verdicts
+  (`question_verification`) : le refus qui a motivé la révision y reste ;
+- **garde ses références**, sauf si la révision en donne de nouvelles, qui les remplacent toutes ;
+- **refuse un doublon** : un énoncé déjà porté par une autre question du même niveau et du même domaine.
+
+Une question révisée qui figure déjà dans un quiz y apparaît avec sa nouvelle formulation : `quiz_question`
+pointe vers la question de la banque, pas vers une copie.
+
+Elle se lance par un fichier JSON, avec `db:revise-questions:main` : format et précautions dans le
+[README de l'API](../apps/api/README.md#réviser-des-questions).
 
 ## Composer un quiz
 
@@ -129,7 +152,9 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions, références,
 
 ## Tests
 
-- `packages/domain/src/quiz/tests/composition.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
+- `packages/domain/src/quiz/tests/revision.test.ts` : la révision d'une question, sur une banque en mémoire ;
+  `apps/api/src/db/revise-questions.int.test.ts`, contre la branche `dev`.
+- `packages/domain/src/quiz/tests/plan.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
 - `apps/api/src/generation/generation.int.test.ts`, « composing a quiz from the bank » : quiz entièrement issu
   de la banque, quiz mixte, questions non vérifiées jamais servies, deux quiz de suite avec les mêmes
   questions, échecs.

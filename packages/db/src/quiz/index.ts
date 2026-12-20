@@ -3,6 +3,7 @@ export { DrizzleBankRepository } from "./bank-repository.ts";
 export { DrizzleDrawRepository } from "./draw-repository.ts";
 export { DrizzleGenerationRepository } from "./generation-repository.ts";
 export { DrizzleQuizRepository } from "./quiz-repository.ts";
+export { DrizzleRevisionRepository } from "./revision-repository.ts";
 export { DrizzleTutoringRepository } from "./tutoring-repository.ts";
 export { DrizzleWorkshopRepository } from "./workshop-repository.ts";
 export { drawQuizTitle, EXCLUDED_WORDS, slugOf } from "./title.ts";
