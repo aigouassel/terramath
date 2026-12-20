@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { linksToCopy, type TargetState } from "./notion-links.ts";
 
 const target = (over: Partial<TargetState> = {}): TargetState => ({
-  questions: new Set(["q1", "q2"]),
+  questions: new Map([
+    ["q1", "L3"],
+    ["q2", "L3"],
+  ]),
   linked: new Set(),
   notions: new Map([
-    ["sylow-theorems", "n-sylow"],
-    ["group-actions", "n-actions"],
+    ["sylow-theorems", { id: "n-sylow", level: "L3" }],
+    ["group-actions", { id: "n-actions", level: "L3" }],
   ]),
   ...over,
 });
@@ -57,6 +60,30 @@ describe("linksToCopy", () => {
 
   it("does not stop on an unknown slug of a question it leaves alone", () => {
     const result = linksToCopy([{ questionId: "q2", slug: "new-notion" }], target({ linked: new Set(["q2"]) }));
+
+    expect(result).toEqual({ ok: true, links: [] });
+  });
+
+  it("copies nothing and names each link that would tie a question to a notion of another level", () => {
+    const result = linksToCopy(
+      [
+        { questionId: "q1", slug: "sylow-theorems" },
+        { questionId: "q2", slug: "group-actions" },
+      ],
+      target({ questions: new Map([["q1", "L3"], ["q2", "M1"]]) }),
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      misleveled: [{ questionId: "q2", questionLevel: "M1", slug: "group-actions", notionLevel: "L3" }],
+    });
+  });
+
+  it("does not judge the links of a question it leaves alone", () => {
+    const result = linksToCopy(
+      [{ questionId: "q2", slug: "group-actions" }],
+      target({ questions: new Map([["q2", "M1"]]), linked: new Set(["q2"]) }),
+    );
 
     expect(result).toEqual({ ok: true, links: [] });
   });

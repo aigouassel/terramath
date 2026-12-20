@@ -1,6 +1,7 @@
 import { latestMigration } from "@terramath/db";
+import type { Level } from "@terramath/domain/curriculum";
 import postgres from "postgres";
-import { linksToCopy } from "./notion-links.ts";
+import { linksToCopy, type MisleveledCopy } from "./notion-links.ts";
 
 /*
  * Copies the question bank of the dev branch (DATABASE_URL) to the main branch
@@ -9,7 +10,8 @@ import { linksToCopy } from "./notion-links.ts";
  *
  * Notions are found on main by slug, and only a question without any notion on main gets those of
  * dev: links already on main are never changed. A slug main does not know stops the whole copy
- * (`db:seed-notions:main` first).
+ * (`db:seed-notions:main` first), and so does a link that would tie a question to a notion of another
+ * level (docs/question-bank.md).
  *
  * Both branches must first have every migration of the repository (`pnpm db:migrate` and
  * `pnpm db:migrate:main`): the copy refuses otherwise.
@@ -40,6 +42,17 @@ class UnknownNotionsError extends Error {
   constructor(readonly slugs: string[]) {
     super(`Nothing copied: main has no notion ${slugs.join(", ")}. Run pnpm db:seed-notions:main first.`);
     this.name = "UnknownNotionsError";
+  }
+}
+
+/** Links that would tie a question to a notion of another level (docs/question-bank.md): nothing is copied. */
+class MisleveledLinksError extends Error {
+  constructor(readonly links: MisleveledCopy[]) {
+    super(
+      `Nothing copied: ${links.length} link(s) would tie a question to a notion of another level:\n` +
+        links.map((l) => `  ${l.questionId} (${l.questionLevel}) → "${l.slug}" (${l.notionLevel})`).join("\n"),
+    );
+    this.name = "MisleveledLinksError";
   }
 }
 
@@ -109,17 +122,20 @@ try {
         returning id`;
       copiedVerifications += inserted.length;
     }
-    const onMain = await tx<{ id: string; linked: boolean }[]>`
-      select q.id::text as id, exists (select 1 from question_notion qn where qn.question_id = q.id) as linked
+    const onMain = await tx<{ id: string; level: Level; linked: boolean }[]>`
+      select q.id::text as id, q.level::text as level, exists (select 1 from question_notion qn where qn.question_id = q.id) as linked
       from question q`;
-    const notions = await tx<{ id: string; slug: string }[]>`select id::text as id, slug from notion`;
+    const notions = await tx<{ id: string; slug: string; level: Level }[]>`
+      select id::text as id, slug, level::text as level from notion`;
     const toCopy = linksToCopy(notionLinks, {
-      questions: new Set(onMain.map((q) => q.id)),
+      questions: new Map(onMain.map((q) => [q.id, q.level])),
       linked: new Set(onMain.filter((q) => q.linked).map((q) => q.id)),
-      notions: new Map(notions.map((n) => [n.slug, n.id])),
+      notions: new Map(notions.map((n) => [n.slug, { id: n.id, level: n.level }])),
     });
     // Throwing rolls the whole copy back: nothing is written.
-    if (!toCopy.ok) throw new UnknownNotionsError(toCopy.unknownSlugs);
+    if (!toCopy.ok) {
+      throw "unknownSlugs" in toCopy ? new UnknownNotionsError(toCopy.unknownSlugs) : new MisleveledLinksError(toCopy.misleveled);
+    }
     for (const l of toCopy.links) {
       await tx`insert into question_notion (question_id, notion_id) values (${l.questionId}::uuid, ${l.notionId}::uuid)
         on conflict do nothing`;
@@ -134,7 +150,7 @@ try {
       `${questions.length} question(s) on dev, ${total} on main.`,
   );
 } catch (e) {
-  if (!(e instanceof UnknownNotionsError)) throw e;
+  if (!(e instanceof UnknownNotionsError || e instanceof MisleveledLinksError)) throw e;
   console.error(`✗ ${e.message}`);
   process.exitCode = 1;
 } finally {

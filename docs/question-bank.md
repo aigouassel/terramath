@@ -43,7 +43,9 @@ La règle est écrite une fois, dans le domaine (`mayLinkNotion`, `misleveledLin
 - **le tirage d'un exercice** écrit la question au niveau de sa notion, et `drawnOn` refuse de la ranger
   autrement ([tirer un exercice](exercises.md#tirer-un-exercice)) ;
 - **`db:seed-notions`** n'écrit rien si un lien des fichiers ou un changement de niveau d'une notion contredit
-  la règle ([synchroniser une branche](notions.md#synchroniser-une-branche)).
+  la règle ([synchroniser une branche](notions.md#synchroniser-une-branche)) ;
+- **`db:copy-bank`** ne copie rien si un lien qu'il s'apprête à écrire sur `main` contredit la règle, jugée sur
+  les niveaux de `main` ([README de l'API](../apps/api/README.md)).
 
 Le rapport `pnpm question-levels` liste les liens de niveaux différents d'une branche
 ([scripts](../scripts/README.md#les-niveaux-des-questions-et-de-leurs-notions)).

@@ -67,7 +67,9 @@ pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations
 pnpm --filter @terramath/api db:copy-bank      # puis : questions, références, verdicts et notions, dev → main
 ```
 
-- `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
+- `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt, et ne copie rien
+  si un lien vers une notion lierait une question à une notion d'un autre niveau : il les liste
+  ([les notions d'une question](../../docs/question-bank.md#les-notions-dune-question)).
 - La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
   énoncé) est ignorée.
 - Seules les questions de la banque sont copiées (`question`, `reference`) : quiz et séances de tutorat
@@ -159,7 +161,7 @@ pnpm test --project api:int    # contre la branche dev
 
 | Projet | Ce qui est testé | Besoins |
 | --- | --- | --- |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et du graphe réel, rythme des tâches de fond, liens vers les notions que copie `db:copy-bank`. | aucun (clés générées en test) |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main, des fichiers de révision et du graphe réel, liens vers les notions que copie `db:copy-bank` (et leurs niveaux). | aucun (clés générées en test) |
 | `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches ; la révision d'une question. | `apps/api/.env` (branche `dev`) et le compte de test |
 
 - **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
