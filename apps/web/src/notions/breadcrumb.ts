@@ -10,8 +10,8 @@ import { capitalized } from "./filters.ts";
  */
 export function domainBreadcrumb(domain: Domain, level?: Level): BreadcrumbItem[] {
   const name = capitalized(DOMAIN_LABELS[domain]);
-  if (!level) return [{ label: "Domaines", href: "/domaines" }, { label: name }];
-  return [{ label: "Domaines", href: "/domaines" }, { label: name, href: `/domaines/${domain}` }, { label: LEVEL_LABELS[level] }];
+  if (!level) return [{ label: "Domaines", href: "/" }, { label: name }];
+  return [{ label: "Domaines", href: "/" }, { label: name, href: `/domaines/${domain}` }, { label: LEVEL_LABELS[level] }];
 }
 
 type NotionRef = { slug: string; title: string; domain: Domain; level: Level };
@@ -20,7 +20,7 @@ type NotionRef = { slug: string; title: string; domain: Domain; level: Level };
 export function notionBreadcrumb(notion: NotionRef): BreadcrumbItem[] {
   const domainHref = `/domaines/${notion.domain}`;
   return [
-    { label: "Domaines", href: "/domaines" },
+    { label: "Domaines", href: "/" },
     { label: capitalized(DOMAIN_LABELS[notion.domain]), href: domainHref },
     { label: LEVEL_LABELS[notion.level], href: `${domainHref}#${levelAnchor(notion.level)}` },
     { label: notion.title },

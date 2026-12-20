@@ -168,7 +168,7 @@ Le citron lui-même n’en a pourtant aucun.`}</Md>
       <Section variant="study" {...SECTIONS.topology}>
         <Md>{String.raw`Pour un topologue, une tasse et un donut sont équivalents : l’un se déforme en l’autre sans déchirure. Seul compte le nombre de trous, le **genre**. Le citron n’en a aucun, comme la sphère : genre $0$. Percé de part en part, le citron plein devient un tore plein, dont le bord est de genre $1$. Le tore à fuseau dont il est issu n’est pas, lui, un tore topologique : son tube se recoupe sur l’axe.
 
-Le logo de TerraMath raconte ce passage. Sur la page d’accueil, il se construit au compas, se perce, puis se remplit de vingt rectangles de Riemann, chacun de demi-hauteur $\sqrt{r^2 - x^2} - a$ : l’intégrande du volume calculé plus haut.`}</Md>
+Le logo de TerraMath raconte ce passage : animé, il se construit au compas, se perce, puis se remplit de vingt rectangles de Riemann, chacun de demi-hauteur $\sqrt{r^2 - x^2} - a$ : l’intégrande du volume calculé plus haut.`}</Md>
       </Section>
 
       <LemonReferences

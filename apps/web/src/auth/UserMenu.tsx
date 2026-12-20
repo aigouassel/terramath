@@ -15,7 +15,7 @@ import styles from "./UserMenu.module.css";
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 type Props = {
-  /** Also offer "Créer un compte" to a signed-out visitor (landing page, discovery mode). */
+  /** Also offer "Créer un compte" to a signed-out visitor (home page, discovery mode). */
   signUp?: boolean;
 };
 

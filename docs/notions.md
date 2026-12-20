@@ -188,8 +188,8 @@ que `main` ne connaît pas arrête toute la copie, sans rien écrire : lancer d'
 
 ## Les domaines
 
-- **`/domaines`** est l'index des domaines, ouvert à tous ; c'est aussi l'accueil de l'étudiant
-  connecté, sur `/`. Une grille (`IndexGrid`, `IndexCard` du design system), lue à un niveau ou à tous
+- **`/`** est l'index des domaines, l'accueil de tous, visiteur comme étudiant connecté (l'ancienne
+  adresse `/domaines` y redirige, niveau compris). Une grille (`IndexGrid`, `IndexCard` du design system), lue à un niveau ou à tous
   (un `SegmentedControl`, gardé dans l'adresse) : chaque cellule montre le nombre de notions du domaine à ce
   niveau et son nom, et mène tout entière à la page du domaine à ce niveau ; un domaine qui ne couvre pas le
   niveau n'y est pas. L'ordre est alphabétique pour tous ; un domaine préféré d'un étudiant porte le citron

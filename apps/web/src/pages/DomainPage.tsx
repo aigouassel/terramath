@@ -74,7 +74,7 @@ export function DomainPage() {
         as="h1"
         icon={<SearchX size={32} strokeWidth={1.5} aria-hidden="true" />}
         title="Ce domaine n'existe pas."
-        action={<LinkButton href="/domaines">Voir les domaines</LinkButton>}
+        action={<LinkButton href="/">Voir les domaines</LinkButton>}
       >
         Le lien est peut-être incomplet. Tous les domaines sont dans leur
         index.

@@ -33,7 +33,7 @@ export function ExercisePage() {
         as="h1"
         icon={<SearchX size={32} strokeWidth={1.5} aria-hidden="true" />}
         title="Cet exercice n'existe pas."
-        action={<LinkButton href="/domaines">Voir les domaines</LinkButton>}
+        action={<LinkButton href="/">Voir les domaines</LinkButton>}
       >
         Le lien est peut-être incomplet, ou l'exercice a été retiré de la
         banque.

@@ -6,13 +6,13 @@ jamais ce qu'il a coûté à son auteur.
 
 ## Parcours
 
-1. Sur la landing page, le bouton **« Mode découverte »** mène à `/decouverte`, qui tire un quiz prêt
+1. Depuis la page Exercices ou la page du citron, un lien vers le mode découverte mène à `/decouverte`, qui tire un quiz prêt
    au hasard puis remplace l'adresse par `/decouverte/:slug` (le titre du quiz en minuscules et tirets) :
    on peut la partager, elle rouvre le même quiz. La page est aussi ouverte aux utilisateurs connectés : sur
    l'onglet [Quiz](quiz.md#les-pages) de la page Exercices, une phrase la leur propose, en retrait sous
    « Nouveau quiz », le quiz sur mesure restant l'action mise en avant.
    C'est une page distincte de `/quiz/:slug`, la page du quiz de son auteur.
-2. **Nav bar** (visiteur sans compte) : comme sur la landing page, le logo ; à droite, le thème,
+2. **Nav bar** (visiteur sans compte) : comme sur l'accueil, le logo ; à droite, le thème,
    « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
    « Se connecter » disparaît : il mène à la même page que « Créer un compte ».
 3. **Une ligne d'information**, discrète, au-dessus des questions : rien n'est enregistré. Pour un visiteur

@@ -7,7 +7,7 @@ import {
   Logo,
   Spinner,
 } from '@terramath/ui';
-import { ChevronLeft, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import {
@@ -24,7 +24,6 @@ import { UserMenu } from './auth/UserMenu.tsx';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { DomainPage } from './pages/DomainPage.tsx';
 import { DomainsPage } from './pages/DomainsPage.tsx';
-import { LandingPage } from './pages/LandingPage.tsx';
 import { LemonPage } from './pages/lemon/LemonPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
@@ -47,11 +46,10 @@ function Loading() {
   );
 }
 
-/** "/": the index of the domains for a signed-in student, the landing page otherwise. */
-function Home() {
-  const { current } = useCurrentUser();
-  if (current.kind === 'loading') return <Loading />;
-  return current.kind === 'signedIn' ? <DomainsPage /> : <LandingPage />;
+/** The index of the domains moved to "/": old links keep their level (`?niveau=`). */
+function DomainsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/', search }} replace />;
 }
 
 /**
@@ -77,15 +75,16 @@ export function App() {
   const { pathname, search } = useLocation();
   const signedIn = current.kind === 'signedIn';
   const visitor = current.kind === 'visitor';
-  // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
-  // in its own hero).
+  // The home page and discovery invite a visitor to sign up, next to "Se connecter".
   const offerSignUp =
     visitor &&
-    (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
+    (pathname === '/' ||
+      pathname === '/decouverte' ||
+      pathname.startsWith('/decouverte/'));
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
   // also finds the map and the exercises there. A visitor finds the map, the exercises and the
-  // lemon page there on the landing page and on the public pages; a signed-in user finds the lemon page in the
-  // account menu.
+  // lemon page there on the public pages; a signed-in user finds the lemon page in the account
+  // menu.
   const publicPage =
     ['/', '/citron', '/carte', '/bibliotheque', '/exercices', '/quiz'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
@@ -93,20 +92,13 @@ export function App() {
     pathname.startsWith('/notions/');
   const showVisitorNav = visitor && publicPage;
 
-  // A signed-in user always finds the logo there. For a visitor, the landing page shows the logo
-  // and every other page leads back to it.
-  const start =
-    signedIn || pathname === '/' ? (
-      <RouterLink to="/" aria-label="TerraMath, accueil">
-        {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
-        <Logo wordmark="wide" />
-      </RouterLink>
-    ) : (
-      <RouterLink to="/">
-        <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-        Accueil
-      </RouterLink>
-    );
+  // Everyone finds the logo there, leading home to the index of the domains.
+  const start = (
+    <RouterLink to="/" aria-label="TerraMath, accueil">
+      {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
+      <Logo wordmark="wide" />
+    </RouterLink>
+  );
 
   return (
     <LinkProvider component={RouterAnchor}>
@@ -116,8 +108,8 @@ export function App() {
           <>
             <Link
               variant="nav"
-              href="/domaines"
-              current={pathname === '/domaines'}
+              href="/"
+              current={pathname === '/'}
             >
               Les domaines
             </Link>
@@ -195,7 +187,8 @@ export function App() {
       {/* A student's first sign-in: asks their level, once per browser. */}
       {signedIn && <WelcomeDialog />}
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Home, for everyone: the index of the domains. */}
+        <Route path="/" element={<DomainsPage />} />
         <Route path="/connexion" element={<SignInPage />} />
         {/* The exercises page, public, in two tabs: the bank, and one's quizzes. */}
         <Route path="/exercices" element={<ExercisesPage tab="bank" />} />
@@ -212,7 +205,7 @@ export function App() {
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
         <Route path="/exercice/:questionId" element={<ExercisePage />} />
-        <Route path="/domaines" element={<DomainsPage />} />
+        <Route path="/domaines" element={<DomainsRedirect />} />
         <Route path="/domaines/:domain" element={<DomainPage />} />
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
         <Route path="/quiz/:slug" element={<QuizPage />} />

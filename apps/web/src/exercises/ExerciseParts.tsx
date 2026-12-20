@@ -19,7 +19,7 @@ export function ExerciseHeader({ exercise }: { exercise: Exercise }) {
     <>
       <Breadcrumb
         items={[
-          { label: "Domaines", href: "/domaines" },
+          { label: "Domaines", href: "/" },
           { label: capitalized(DOMAIN_LABELS[exercise.domain]), href: `/domaines/${exercise.domain}` },
           { label: "Exercice" },
         ]}

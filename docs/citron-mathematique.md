@@ -59,7 +59,7 @@ Source : M. V. Berry et J. H. Hannay, *Umbilic points on Gaussian random surface
 
 Le logo raconte en une image le passage d'une topologie à l'autre. Ironie du §1 : le citron est la partie intérieure d'un tore à fuseau, le tore était donc là dès le départ. Mais ce tore à fuseau n'est pas un tore topologique, son tube se recoupe sur l'axe : il faut un vrai trou pour atteindre le genre 1.
 
-Le logo animé de la page d'accueil, en 2D, rejoue la construction du §2 :
+Le logo animé (`AnimatedLogo` du design system), en 2D, rejoue la construction du §2 :
 
 - au compas, deux cercles de même rayon $r$, dont les centres sont à distance $a$ de l'axe, de part et d'autre : leurs deux arcs dessinent le profil du citron (ici $a/r \approx 0{,}31$, des pointes à environ $144^\circ$) ;
 - puis le trou ;

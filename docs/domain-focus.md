@@ -147,18 +147,18 @@ référence d'expérience, pas une maquette.
 ## L'accueil et l'index des domaines
 
 Il n'y a pas de tableau de bord qui rassemble les domaines préférés : sans mesure, il n'aurait été qu'une
-liste de liens vers des pages que l'index montre déjà. **L'accueil de l'étudiant connecté est l'index des
-domaines.**
+liste de liens vers des pages que l'index montre déjà. **L'accueil de tous, visiteur comme étudiant connecté,
+est l'index des domaines** ([#122](https://github.com/aigouassel/terramath/issues/122)).
 
-- **`/`** : un visiteur y voit la présentation de l'app, comme aujourd'hui ; un étudiant connecté y voit
-  l'index des domaines, à la place de « Ton accueil arrive bientôt. ».
-- **`/domaines`** reste l'adresse de l'index pour tous, visiteur compris : la page reste publique, et aucun
-  lien existant ne change.
+- **`/`** est l'adresse de l'index, publique : la landing page qui présentait l'app aux visiteurs a disparu.
+  Un visiteur y trouve « Créer un compte » dans la barre du haut, à côté de « Se connecter ».
+- **`/domaines`** redirige vers `/`, en gardant le niveau (`?niveau=`) : les anciens liens mènent toujours
+  à l'index.
 
 L'index est une grille des domaines, **lue à un niveau** ([#107](https://github.com/aigouassel/terramath/issues/107)).
 Entre le titre et la grille, un segmented control propose « Tous », L1–L2, L3, M1 et M2.
 
-- **Le niveau est gardé dans l'adresse** (`/domaines?niveau=L3`, `?niveau=all` pour « Tous »), comme les
+- **Le niveau est gardé dans l'adresse** (`/?niveau=L3`, `?niveau=all` pour « Tous »), comme les
   filtres de la carte ; le changer remplace l'adresse sans ajouter d'entrée à l'historique. Sans paramètre,
   l'index s'ouvre au niveau global de l'étudiant, sinon sur « Tous » (un visiteur, un étudiant sans niveau).
 - **À un niveau, un domaine qui ne le couvre pas n'est pas affiché** (sa

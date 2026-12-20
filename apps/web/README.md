@@ -72,11 +72,12 @@ Ce que voit l'utilisateur (retour après connexion, session expirée) :
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
 trouve aussi « La carte » et « Les exercices » ; un visiteur, sur les pages publiques, « La carte », « Les exercices » et « Le citron ». « Les exercices » est la page courante à `/exercices` comme à `/quiz`, ses deux onglets. Le
-**menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. À gauche, un utilisateur
-connecté trouve toujours le logo, qui mène à l'accueil ; un visiteur le trouve sur l'accueil, et ailleurs un lien
-« Accueil » qui y ramène.
+**menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. À gauche, tout le monde
+trouve le logo, qui mène à l'accueil, l'index des domaines. Sur l'accueil et en mode découverte, un visiteur trouve
+aussi « Créer un compte » à côté de « Se connecter ».
 
-Deux anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`.
+Trois anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`,
+`/domaines` vers `/` (niveau compris).
 
 ## Le cache
 

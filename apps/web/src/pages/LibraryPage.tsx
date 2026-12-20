@@ -203,7 +203,7 @@ export function LibraryPage() {
               Revenir à mes filtres
             </TextButton>
           )}
-          <Link href="/domaines">Parcourir par domaine</Link>
+          <Link href="/">Parcourir par domaine</Link>
         </search>
         <DataTable
           className={styles.results}

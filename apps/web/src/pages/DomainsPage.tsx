@@ -33,8 +33,7 @@ const LEVEL_OPTIONS: ReadonlyArray<{ value: IndexLevel; label: string }> = [
 ];
 
 /**
- * The index of the domains, open to everyone at /domaines and the home of a signed-in student
- * at "/" (docs/domain-focus.md): the domains in a grid, read at one level or all, each leading
+ * The index of the domains, the home page for everyone at "/" (docs/domain-focus.md): the domains in a grid, read at one level or all, each leading
  * to its page at that level. In alphabetical order for everyone; a domain a student favours
  * carries the lemon.
  */
