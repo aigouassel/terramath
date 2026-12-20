@@ -1,3 +1,4 @@
+import { LEVELS } from '@terramath/sdk';
 import {
   Banner,
   IndexCard,
@@ -9,7 +10,6 @@ import {
   Spinner,
   Tooltip,
 } from '@terramath/ui';
-import { LEVELS } from '@terramath/sdk';
 import { useSearchParams } from 'react-router';
 import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
 import {
@@ -81,22 +81,15 @@ export function DomainsPage() {
     <Page width="wide">
       <header className={styles.header}>
         <PageTitle size="hero">Domaines</PageTitle>
-
-        <div className={styles.intro}>
-          {reader && reader.favouriteDomains.length === 0 && (
-            <p className={styles.hint}>
-              Tu travailles un domaine en ce moment ? Ajoute-le à tes domaines
-              préférés depuis sa page : il portera le citron dans cette liste.
-            </p>
-          )}
-        </div>
       </header>
       <div className={styles.levels}>
         <SegmentedControl
           aria-label="Niveau"
           options={LEVEL_OPTIONS}
           value={level}
-          onChange={(next) => setParams(indexLevelParams(next), { replace: true })}
+          onChange={(next) =>
+            setParams(indexLevelParams(next), { replace: true })
+          }
         />
       </div>
       <IndexGrid>
