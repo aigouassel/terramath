@@ -13,7 +13,6 @@ src/app.ts             les routes, montées sur leurs dépendances (AppDeps)
 src/index.ts           le démarrage : branche Claude et les repositories, sert le front en prod
 src/auth.ts            vérification du JWT de session
 src/byok/              la clé Anthropic de l'utilisateur, chiffrée
-src/workshop/          les tâches de fond de l'atelier (le reclassement des questions)
 src/student/ notions/ sheets/ quiz/ generation/ discovery/ tutoring/   une famille de routes par dossier
 src/db/                client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
 test/                  de quoi tester : app, base, jetons
@@ -108,18 +107,6 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 | `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/`, en `verified` ; celles de l'[atelier de fiches](../../docs/sheet-workshop.md) ne sont pas touchées, sauf celle de même notion et de même type, remplacée |
 | `db:backfill-quiz-titles` (`:main`) | donne un titre aux quiz qui n'en ont pas |
 | `db:studio` | explorateur Drizzle Studio |
-
-## Tâches de fond
-
-Le processus de l'API lance une tâche planifiée, sans dépendance ni service à part :
-
-- **le reclassement des questions refusées pour leur niveau** (`src/workshop/relevel-job.ts`), au démarrage
-  puis toutes les 5 minutes. Ce qu'il fait : [l'atelier de questions](../../docs/question-workshop.md#refusée-pour-son-niveau).
-
-Elle ne tourne que pendant que le service est éveillé : sur Render, il s'endort après un temps sans requête.
-Un passage ne chevauche jamais le précédent, et un échec est journalisé (`[relevel]`) sans arrêter l'API :
-le passage suivant reprend. La tâche est idempotente : deux passages, ou deux processus, ne déplacent jamais
-une question deux fois.
 
 ## Tests
 

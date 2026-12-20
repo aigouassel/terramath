@@ -36,7 +36,7 @@ Si l'appel échoue (code 401, 403, 5xx, délai dépassé, réponse qui n'est pas
 Écris **au plus 3 questions**.
 
 - Chaque question vise **une case différente** de `thinnest`.
-- Pour chaque case, choisis une ou deux notions dans `notions`, **de cette même case** (même `level`, même `domain`), en préférant celles dont `questions` vaut 0. La question doit réellement faire travailler ces notions.
+- Pour chaque case, choisis une ou deux notions dans `notions`, **de cette même case** (même `level`, même `domain`), en préférant celles dont `questions` vaut 0. La question doit réellement faire travailler ces notions : chacune doit y être **nécessaire** (aucun chemin nettement plus simple n'atteint la réponse sans elle) ou **imposée par l'énoncé** (« À l'aide du théorème des résidus, calculer… »). Rien dans TerraMath n'impose une méthode (les quiz ne sont pas notés, le tuteur accepte toute méthode juste) : n'écris jamais une question qu'un chemin nettement plus simple résout sans ses notions, la tâche de vérification la refuserait.
 - N'invente jamais un slug : n'utilise que des slugs lus dans le brief, recopiés à l'identique.
 - Si une case n'a aucune notion dans le brief, n'écris pas pour elle.
 

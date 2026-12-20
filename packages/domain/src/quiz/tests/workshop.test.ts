@@ -3,17 +3,13 @@ import type { Domain, Level } from "../../curriculum.ts";
 import type { WorkshopRepository } from "../repositories/workshop-repository.ts";
 import type { SubmittedQuestion, Verdict } from "../types.ts";
 import { submitQuestions } from "../usecases/submit-questions.ts";
-import { relevelQuestions } from "../usecases/relevel-questions.ts";
 import { openSolution, settleQuestion, type VerdictTicket } from "../usecases/verify-question.ts";
-import { BadLevelReason, MalformedBadLevelReasonError } from "../value-objects/bad-level-reason.ts";
 import { BRIEF_REFUSALS, thinnestCells, writeBrief } from "../usecases/write-brief.ts";
 
 type Stored = SubmittedQuestion & {
   id: string;
   status: "pending" | "verified" | "refused";
   reason?: string;
-  /** The reasons of its refusals, oldest first: the history of its verdicts, as far as refusals go. */
-  refusals?: string[];
 };
 
 /** The workshop's bank in memory: a few notions, and whatever the test puts in it. */
@@ -56,7 +52,15 @@ function fakeWorkshop(stored: Stored[] = []) {
       });
     },
     async pending() {
-      return stored.filter((q) => q.status === "pending").map(({ id, level, domain, statement }) => ({ id, level, domain, statement }));
+      return stored
+        .filter((q) => q.status === "pending")
+        .map(({ id, level, domain, statement, notions: slugs }) => ({
+          id,
+          level,
+          domain,
+          statement,
+          notions: notions.filter((n) => slugs.includes(n.slug)),
+        }));
     },
     async referenceAnswer(id) {
       const q = stored.find((s) => s.id === id && s.status === "pending");
@@ -66,30 +70,7 @@ function fakeWorkshop(stored: Stored[] = []) {
       const q = stored.find((s) => s.id === id && s.status === "pending");
       if (!q) return false;
       q.status = verdict.agrees ? "verified" : "refused";
-      if (!verdict.agrees) {
-        q.reason = verdict.reason;
-        q.refusals = [...(q.refusals ?? []), verdict.reason];
-      }
-      return true;
-    },
-    async misleveled() {
-      return stored
-        .filter((q) => q.status === "refused" && q.reason?.startsWith("BAD_LEVEL"))
-        .map(({ id, level, domain, statement, reason, refusals }) => ({
-          id,
-          level,
-          domain,
-          statement,
-          reason: reason ?? "",
-          badLevelRefusals: (refusals ?? []).filter((r) => r.startsWith("BAD_LEVEL")).length,
-        }));
-    },
-    async relevel(id, from, to) {
-      const q = stored.find((s) => s.id === id && s.status === "refused" && s.level === from);
-      if (!q) return false;
-      q.level = to;
-      q.status = "pending";
-      delete q.reason;
+      if (!verdict.agrees) q.reason = verdict.reason;
       return true;
     },
     async countByStatus() {
@@ -202,14 +183,11 @@ describe("the blind check", () => {
     expect(stored[0]).toMatchObject({ status: "refused", reason: "The answer is 3, not 2" });
   });
 
-  it("refuses a reason that starts with BAD_LEVEL without naming a level", async () => {
+  it("keeps any reason as an ordinary refusal: none moves the question elsewhere", async () => {
     const { workshop, stored } = fakeWorkshop([{ ...question("A"), id: "q1", status: "pending" }]);
 
-    for (const reason of ["BAD_LEVEL", "BAD_LEVEL: L2", "BAD_LEVEL : L1-L2", "BAD_LEVEL: L1-L2, plutôt"]) {
-      expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: false, reason })).toBe("malformed_bad_level");
-    }
-    expect(stored[0]!.status).toBe("pending");
     expect(await settleQuestion(workshop, tickets, "q1", "ticket:q1:L3", { agrees: false, reason: "BAD_LEVEL: L1-L2" })).toBe("settled");
+    expect(stored[0]).toMatchObject({ level: "L3", status: "refused", reason: "BAD_LEVEL: L1-L2" });
   });
 
   it("settles a question once: a verified or refused question is no longer pending", async () => {
@@ -278,61 +256,5 @@ describe("writeBrief", () => {
     // Beyond the limit, the oldest refusal is left out; a verified question is never one.
     expect(brief.refusals.map((r) => r.statement)).not.toContain("Older");
     expect(brief.refusals.map((r) => r.statement)).not.toContain("Kept");
-  });
-});
-
-describe("BadLevelReason", () => {
-  it("reads a reason written exactly BAD_LEVEL: <level>, and only that", () => {
-    expect(BadLevelReason.parse("BAD_LEVEL: L1-L2")?.level).toBe("L1-L2");
-    expect(BadLevelReason.parse("  BAD_LEVEL: M2 ")?.format()).toBe("BAD_LEVEL: M2");
-    expect(BadLevelReason.parse("The answer is 3, not 2")).toBeNull();
-    expect(() => BadLevelReason.parse("BAD_LEVEL: L2")).toThrow(MalformedBadLevelReasonError);
-  });
-});
-
-describe("relevelQuestions", () => {
-  const refusedFor = (statement: string, reasons: string[], over: Partial<SubmittedQuestion> = {}): Stored => ({
-    ...question(statement, over),
-    id: statement,
-    status: "refused",
-    reason: reasons.at(-1)!,
-    refusals: reasons,
-  });
-
-  it("moves a question refused for its level to the level named, pending again and without a reason", async () => {
-    const { workshop, stored } = fakeWorkshop([refusedFor("Surjections", ["BAD_LEVEL: L1-L2"])]);
-
-    expect(await relevelQuestions(workshop)).toEqual([{ id: "Surjections", from: "L3", to: "L1-L2", outcome: "relevelled" }]);
-    expect(stored[0]).toMatchObject({ level: "L1-L2", status: "pending" });
-    expect(stored[0]!.reason).toBeUndefined();
-    // Run again: nothing left to move.
-    expect(await relevelQuestions(workshop)).toEqual([]);
-  });
-
-  it("asks for a new ticket once the question has moved: the old one is for its old level", async () => {
-    const { workshop } = fakeWorkshop([refusedFor("Moved", ["BAD_LEVEL: M1"])]);
-    await relevelQuestions(workshop);
-
-    expect(await settleQuestion(workshop, tickets, "Moved", "ticket:Moved:L3", { agrees: true })).toBe("invalid_ticket");
-    expect(await settleQuestion(workshop, tickets, "Moved", "ticket:Moved:M1", { agrees: true })).toBe("settled");
-  });
-
-  it("leaves refused a question moved before, one sent to its own level, one whose target cell holds it, one with no level", async () => {
-    const { workshop, stored } = fakeWorkshop([
-      refusedFor("Twice", ["BAD_LEVEL: L1-L2", "BAD_LEVEL: L3"]),
-      refusedFor("Same", ["BAD_LEVEL: L3"]),
-      { ...question("Taken", { level: "L1-L2" }), id: "kept", status: "verified" },
-      refusedFor("Taken", ["BAD_LEVEL: L1-L2"]),
-      refusedFor("Vague", ["BAD_LEVEL: lower"]),
-      refusedFor("Wrong", ["The answer is 3, not 2"]),
-    ]);
-
-    expect((await relevelQuestions(workshop)).map((r) => [r.id, r.outcome])).toEqual([
-      ["Twice", "moved_before"],
-      ["Same", "same_level"],
-      ["Taken", "duplicate"],
-      ["Vague", "malformed"],
-    ]);
-    expect(stored.filter((q) => q.status === "refused")).toHaveLength(5);
   });
 });

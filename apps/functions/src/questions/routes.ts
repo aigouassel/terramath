@@ -100,7 +100,7 @@ export function questionRoutes(
     );
     if (settlement === 'invalid_ticket')
       return c.json({ error: WORKSHOP_ERRORS.invalidTicket }, 403);
-    if (settlement === 'reason_required' || settlement === 'malformed_bad_level')
+    if (settlement === 'reason_required')
       return c.json({ error: WORKSHOP_ERRORS.invalidBody }, 400);
     if (settlement === 'not_pending')
       return c.json({ error: WORKSHOP_ERRORS.notPending }, 404);

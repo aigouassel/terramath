@@ -7,10 +7,8 @@ import { neonAuthVerifier } from "./auth.ts";
 import { createKeyring } from "./byok/keyring.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
-import { DrizzleDrawRepository, DrizzleGenerationRepository, DrizzleTutoringRepository, DrizzleWorkshopRepository } from "@terramath/db/quiz";
-import { relevelQuestions } from "@terramath/domain/quiz";
+import { DrizzleDrawRepository, DrizzleGenerationRepository, DrizzleTutoringRepository } from "@terramath/db/quiz";
 import { withWebApp } from "./web/serve-web.ts";
-import { startRelevelJob } from "./workshop/relevel-job.ts";
 
 // Generations, draws and tutor replies run inside this process: those of a previous process will never finish.
 const interrupted = await new DrizzleGenerationRepository(db).markInterrupted();
@@ -49,13 +47,9 @@ const server = serve({ fetch: fetchHandler, port: env.PORT }, (info) => {
   console.log(`TerraMath → http://localhost:${info.port}${env.WEB_DIST_DIR ? "" : "/api"}`);
 });
 
-// The questions the workshop refused for their level alone go back, at the right level, to its check.
-const stopRelevel = startRelevelJob(() => relevelQuestions(new DrizzleWorkshopRepository(db)));
-
 // Close the Postgres pool cleanly (useful with `tsx watch`, which restarts often).
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    stopRelevel();
     server.close();
     void sqlClient.end({ timeout: 5 }).finally(() => process.exit(0));
   });

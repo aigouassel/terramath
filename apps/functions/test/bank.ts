@@ -20,8 +20,6 @@ export const idleQuestions: BankDeps["questions"] = {
     settle: async () => false,
     countByStatus: async () => ({ pending: 0, verified: 0, refused: 0 }),
     refused: async () => [],
-    misleveled: async () => [],
-    relevel: async () => false,
   } satisfies WorkshopRepository,
   checkUrl: async () => true,
   tickets: hmacTickets("ticket-secret"),

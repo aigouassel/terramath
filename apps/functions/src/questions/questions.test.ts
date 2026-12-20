@@ -4,6 +4,7 @@ import { caller, idleQuestions, testBank } from "../../test/bank.ts";
 import { hmacTickets } from "./tickets.ts";
 
 const ID = "00000000-0000-4000-8000-000000000001";
+const SYLOW = { slug: "sylow-theorems", title: "Théorèmes de Sylow", level: "L3" as const, domain: "groups" as const };
 
 /** A bank with one pending question and nothing else. */
 const workshop: WorkshopRepository = {
@@ -12,13 +13,11 @@ const workshop: WorkshopRepository = {
   statementsOf: async () => [],
   unknownNotions: async () => [],
   addPending: async (questions) => questions.map((_, i) => `new-${i}`),
-  pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement" }],
+  pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement", notions: [SYLOW] }],
   referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E", level: "L3" } : null),
   settle: async (id) => id === ID,
   countByStatus: async () => ({ pending: 1, verified: 0, refused: 0 }),
   refused: async () => [],
-  misleveled: async () => [],
-  relevel: async () => false,
 };
 
 const call = caller(testBank({ questions: { ...idleQuestions, workshop } }));
@@ -58,10 +57,12 @@ describe("writing", () => {
 });
 
 describe("verifying", () => {
-  it("lists pending questions without their solution", async () => {
+  it("lists pending questions with their notions, without their solution", async () => {
     const res = await call("GET", "/pending", "verifier-key");
 
-    expect(await res.json()).toEqual({ questions: [{ id: ID, level: "L3", domain: "groups", statement: "Statement" }] });
+    expect(await res.json()).toEqual({
+      questions: [{ id: ID, level: "L3", domain: "groups", statement: "Statement", notions: [SYLOW] }],
+    });
   });
 
   it("gives the solution for an answer, and takes the verdict with the ticket it gave", async () => {
@@ -75,14 +76,14 @@ describe("verifying", () => {
     expect(await res.json()).toEqual({ status: "verified" });
   });
 
-  it("refuses a BAD_LEVEL reason that names no level, and shows no level with the solution", async () => {
+  it("takes any reason as an ordinary refusal, and shows no level with the solution", async () => {
     const opened = await (await call("POST", `/pending/${ID}/answer`, "verifier-key", { answer: "Mine" })).json();
     expect(Object.keys(opened).sort()).toEqual(["explanation", "solution", "ticket"]);
 
     const vague = { agrees: false, ticket: opened.ticket, reason: "BAD_LEVEL: lower" };
     const res = await call("POST", `/pending/${ID}/verdict`, "verifier-key", vague);
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "invalid_body" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "refused" });
   });
 
   it("binds a ticket to the question's level", () => {

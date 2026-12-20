@@ -322,21 +322,14 @@ export type SubmissionResult =
   | { accepted: true; id: string }
   | { accepted: false; reason: SubmissionRejection; detail?: string };
 
-/** A pending question as the verifier first sees it: no solution. */
-export type PendingQuestion = BankCell & { id: string; statement: string };
+/**
+ * A pending question as the verifier first sees it: no solution, but the notions it works on,
+ * whose levels are those of TerraMath's programme, against which its own level is judged.
+ */
+export type PendingQuestion = BankCell & { id: string; statement: string; notions: BriefNotion[] };
 
 /** The reference answer of a pending question, shown to the verifier once it has answered. */
 export type ReferenceAnswer = { solution: string; explanation: string };
-
-/** A refused question whose latest refusal claims to be for the level alone (`BAD_LEVEL: …`). */
-export type MisleveledQuestion = BankCell & {
-  id: string;
-  statement: string;
-  /** The reason of its latest refusal. */
-  reason: string;
-  /** How many of its refusals, the latest included, were for the level: more than one, it was moved already. */
-  badLevelRefusals: number;
-};
 
 /** The verifier's judgement, after comparing its own answer with the reference. */
 export type Verdict = { agrees: true } | { agrees: false; reason: string };

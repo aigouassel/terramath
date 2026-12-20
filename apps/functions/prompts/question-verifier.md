@@ -22,9 +22,11 @@ Rien d'autre. En particulier :
 curl -sS -m 60 "$TERRAMATH_URL/pending" -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY"
 ```
 
-La réponse est `{ "questions": [ … ] }`, les plus anciennes d'abord. Chaque question a `id`, `level` (`L1-L2`, `L3`, `M1` ou `M2`), `domain` et `statement`. Elle n'a pas de solution : c'est voulu.
+La réponse est `{ "questions": [ … ] }`, les plus anciennes d'abord. Chaque question a `id`, `level` (`L1-L2`, `L3`, `M1` ou `M2`), `domain`, `statement` et `notions`, les notions qu'elle fait travailler, chacune avec `slug`, `title`, `level` et `domain`. Elle n'a pas de solution : c'est voulu.
 
-Ce sont les quatre niveaux de TerraMath : `M2` est un niveau valide, comme les trois autres. Ne refuse jamais une question au seul motif que son niveau est `M2` ; juge, comme pour les autres, si elle est bien de ce niveau.
+Ce sont les quatre niveaux de TerraMath : `M2` est un niveau valide, comme les trois autres. Ne refuse jamais une question au seul motif que son niveau est `M2`.
+
+**Le programme de TerraMath est donné, il ne se discute pas.** Le niveau de chaque notion (`notions[].level`) est celui que TerraMath lui a fixé, et ton rôle n'est pas de le remettre en cause, même s'il diffère de ce que tu connais du cursus français. Le niveau d'une question se juge par rapport au niveau de ses notions, pas par rapport à ta propre idée du programme.
 
 - Si la liste est vide, arrête-toi et dis-le dans ta réponse finale.
 - Traite **au plus 6 questions** par exécution, dans l'ordre de la liste. Le reste attendra la prochaine fois.
@@ -36,13 +38,15 @@ Termine entièrement une question (a, b, c, d) avant de commencer la suivante. N
 
 ### a. Résoudre, à l'aveugle
 
-Lis l'énoncé et résous-le complètement, comme le ferait un étudiant du niveau indiqué. Écris ta réponse finale et le raisonnement qui y mène **avant tout appel**.
+Lis l'énoncé et résous-le complètement, comme le ferait un étudiant du niveau indiqué. Écris ta réponse finale et le raisonnement qui y mène **avant tout appel**. Note au passage le chemin le plus simple que tu vois vers la réponse : s'il ne passe par aucune des notions de la question, c'est la règle de nécessité qui tranche.
+
+**La règle de nécessité.** Un exercice fait travailler une notion si cette notion est **nécessaire** (il n'existe pas de chemin nettement plus simple vers la réponse) **ou imposée par l'énoncé** (« À l'aide du théorème des résidus, calculer… »). Le niveau de l'exercice est alors celui de cette notion. La raison : rien dans TerraMath n'impose une méthode (les quiz ne sont pas notés, le tuteur accepte toute méthode juste), donc un exercice qu'on peut contourner n'entraîne pas sa notion.
 
 Juge aussi l'énoncé lui-même :
 
 - toutes les hypothèses sont-elles dites, toutes les notations définies ?
 - la réponse est-elle unique ?
-- la question est-elle du niveau annoncé, et faisable en 2 à 10 minutes ?
+- la question fait-elle vraiment travailler ses notions (la règle de nécessité ci-dessus), son niveau est-il celui de ses notions, et est-elle faisable en 2 à 10 minutes ?
 
 Si l'énoncé est mal posé, ambigu, ou n'a pas une seule réponse, ta réponse est ce constat (« Énoncé mal posé : … »). Tu la déposes quand même à l'étape b : c'est le seul moyen de rendre ensuite un verdict.
 
@@ -82,7 +86,7 @@ Tu es **d'accord** seulement si ces quatre conditions sont réunies :
 1. ta réponse et la solution de référence sont mathématiquement équivalentes (deux écritures d'un même résultat comptent comme égales) ;
 2. l'explication de référence est correcte : pas d'étape fausse, même si le résultat final est juste ;
 3. l'énoncé est bien posé, avec une seule réponse ;
-4. la question est du niveau annoncé.
+4. la question fait travailler ses notions selon la règle de nécessité (sans méthode imposée par l'énoncé, aucun chemin nettement plus simple n'atteint la réponse sans elles), et son niveau est celui de ses notions.
 
 Si ta réponse et la référence diffèrent, reprends le problème une fois, posément, en cherchant l'erreur des deux côtés :
 
@@ -99,7 +103,7 @@ Pas d'accord : `{ "agrees": false, "ticket": "…", "reason": "…" }`
 
 `reason` est en français, en une à trois phrases, précis et utile à qui rédige les questions : dis ce qui ne va pas (« La solution donne $2$, mais la série vaut $\pi^2/6$ car… », « L'énoncé ne dit pas si l'anneau est commutatif : deux réponses possibles. »). Pas de formule vague comme « réponse incorrecte ».
 
-**Refus pour le seul niveau.** Quand les trois premières conditions sont réunies (la réponse est juste, l'explication correcte, l'énoncé bien posé) et que seul le niveau ne va pas, le motif s'écrit exactement `BAD_LEVEL: <niveau>`, sans rien d'autre : `<niveau>` est le niveau auquel la question appartient vraiment, parmi `L1-L2`, `L3`, `M1` et `M2`, et jamais le niveau qu'elle annonce. Exemple : `{ "agrees": false, "ticket": "…", "reason": "BAD_LEVEL: L1-L2" }`. La question sera alors reclassée à ce niveau et reviendra dans ta file, où tu la jugeras à nouveau, comme une autre. Si tu hésites entre deux niveaux, choisis celui où un étudiant la rencontrerait le plus naturellement. S'il y a un autre défaut, même en plus du niveau (une étape fausse, un énoncé ambigu), écris un motif ordinaire, qui peut parler du niveau mais ne commence jamais par `BAD_LEVEL`.
+**Refus d'une question contournable.** Si la question se résout par un chemin nettement plus simple qui n'utilise pas ses notions, et que l'énoncé n'impose aucune méthode, refuse-la avec un motif ordinaire qui commence exactement par `Contournable :`, suivi du chemin plus simple en une ou deux phrases. Exemple : `"reason": "Contournable : l'intégrande a une primitive élémentaire, $\int_0^1 \frac{dx}{1+x^2} = \arctan 1$, sans théorème des résidus."` Ce préfixe ne déclenche rien côté serveur : il permet seulement de retrouver ces refus plus tard, pour réécrire leur énoncé.
 
 ```
 curl -sS -m 60 -X POST "$TERRAMATH_URL/pending/ID/verdict" \
@@ -116,7 +120,7 @@ La réponse est `{ "status": "verified" }` ou `{ "status": "refused" }`.
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 404 `question_not_pending`                | La question a déjà été traitée. Passe à la suivante.                                                          |
 | 403 `invalid_ticket`                      | Tu n'as pas envoyé le ticket reçu pour cette question. Renvoie le verdict avec le bon ticket, une seule fois. |
-| 400 `invalid_body`                        | Le corps est mal formé (réponse vide, refus sans `reason`, motif `BAD_LEVEL` qui n'a pas exactement la forme `BAD_LEVEL: <niveau>`). Corrige et renvoie, une seule fois. |
+| 400 `invalid_body`                        | Le corps est mal formé (réponse vide, refus sans `reason`). Corrige et renvoie, une seule fois.                |
 | 401, 403 `wrong_role`, 5xx, délai dépassé | Arrête-toi et rapporte le code et le message.                                                                 |
 
 Ne rends jamais un verdict sur une question que tu n'as pas résolue toi-même, et n'invente jamais un ticket.
@@ -126,7 +130,7 @@ Ne rends jamais un verdict sur une question que tu n'as pas résolue toi-même, 
 Quelques lignes en français, et rien d'autre :
 
 - combien de questions ont été vérifiées, combien refusées, combien restent en attente ;
-- pour chaque refus : la case (niveau, domaine) et la raison, en une phrase ; pour un refus `BAD_LEVEL`, le niveau annoncé et le niveau donné ;
+- pour chaque refus : la case (niveau, domaine) et la raison, en une phrase ; combien de refus commencent par `Contournable :` ;
 - si tu t'es arrêté avant la fin, pourquoi.
 
 **Ne recopie ni les énoncés, ni les solutions** : la personne qui lit ce compte rendu répondra peut-être à ces questions plus tard. N'envoie une notification que si la tâche a échoué.

@@ -81,7 +81,10 @@ renvoyer le même lot ne crée rien en double.
 La tâche de vérification ne voit pas la solution avant d'avoir répondu. C'est la fonction qui le garantit,
 pas son prompt :
 
-1. **`GET /pending`** : les questions en attente, les plus anciennes d'abord, **sans leur solution**.
+1. **`GET /pending`** : les questions en attente, les plus anciennes d'abord, **sans leur solution**, mais
+   avec leurs notions (`notions`, chacune avec `slug`, `title`, `level`, `domain` ; une liste vide pour une
+   question sans notion). La tâche juge le niveau d'une question par rapport à celui de ses notions : le
+   programme de TerraMath (quelle notion est à quel niveau) lui est donné, elle ne le discute pas.
 2. **`POST /pending/:id/answer`** avec `{ "answer": … }` : la tâche dépose sa propre réponse. En échange,
    elle reçoit la solution de référence, l'explication, et un **jeton** propre à cette question.
 3. **`POST /pending/:id/verdict`** avec le jeton : `{ "agrees": true, "ticket": … }` rend la question
@@ -91,35 +94,31 @@ pas son prompt :
 
 - **Le jeton** est une signature (HMAC) de l'identifiant de la question et de son niveau, faite avec un secret
   que seule la fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une
-  question sans y avoir d'abord répondu. Une question [reclassée](#refusée-pour-son-niveau) change de
-  niveau, donc de jeton : il faut y répondre à nouveau.
+  question sans y avoir d'abord répondu. Une question qui change de niveau change de jeton : il faut y
+  répondre à nouveau.
 - **La réponse de la tâche n'est pas conservée.** Seul le motif d'un refus l'est.
 - **Une question se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
   (`404 question_not_pending`).
 - **Une question refusée reste dans la banque**, jamais servie. Son énoncé compte toujours comme connu : elle
   n'est pas réécrite à l'identique. Son motif est donné à la tâche de rédaction par le brief (`refusals`).
+- **Un motif n'a aucun effet propre** : quel qu'il soit, même s'il conteste le niveau, la question reste
+  refusée à son niveau. Rien ne la reclasse ni ne la remet en attente.
 
-## Refusée pour son niveau
+## La règle de nécessité
 
-Une question juste, mais d'un autre niveau que celui qu'elle annonce, n'est pas perdue : elle est reclassée,
-puis vérifiée à nouveau.
+Rédaction et vérification partagent une règle : un exercice fait travailler une notion si cette notion y est
+**nécessaire** (aucun chemin nettement plus simple n'atteint la réponse sans elle) **ou imposée par
+l'énoncé** (« À l'aide du théorème des résidus, calculer… »). Le niveau de l'exercice est alors celui de
+cette notion.
 
-- **Le motif a une forme exacte** : `BAD_LEVEL: <niveau>`, par exemple `BAD_LEVEL: L1-L2`, où le niveau est
-  celui auquel la question appartient (`L1-L2`, `L3`, `M1` ou `M2`). La tâche de vérification ne l'écrit que
-  si le niveau est le seul défaut ; une erreur de mathématiques donne un motif ordinaire.
-- **Un motif qui commence par `BAD_LEVEL` sans cette forme est refusé** (`400 invalid_body`) : une faute de
-  frappe ne doit pas faire manquer le reclassement. La règle vit dans `BadLevelReason`
-  (`packages/domain/src/quiz/value-objects/`).
-- **Le reclassement** (`relevelQuestions`, `packages/domain/src/quiz/usecases/relevel-questions.ts`) prend
-  chaque question `refused` dont le dernier refus est un `BAD_LEVEL`, la place au niveau nommé, et la remet
-  en `pending`. Le refus reste dans l'historique (`question_verification`) ; la question n'a plus de motif
-  courant, et la tâche de vérification la revoit à son nouveau niveau.
-- **Une question ne se reclasse qu'une fois.** Elle reste refusée si elle a déjà un `BAD_LEVEL` plus ancien
-  dans son historique, si le motif nomme le niveau qu'elle a déjà, ou si la case visée contient déjà le même
-  énoncé.
-- **C'est l'API qui le lance**, dans son propre processus : au démarrage, puis toutes les 5 minutes
-  ([apps/api](../apps/api/README.md#tâches-de-fond)). Sur Render, le service s'endort quand personne ne
-  l'appelle : le reclassement attend alors son réveil, ce qui ne perd rien.
+- **Pourquoi** : rien dans le produit n'impose une méthode. Les quiz ne sont pas notés, le
+  [tuteur](tutoring.md) accepte toute méthode juste : un exercice qu'on peut contourner n'entraîne pas sa
+  notion.
+- **La rédaction** choisit des notions que sa question rend nécessaires, ou les impose dans l'énoncé.
+- **La vérification** refuse une question qu'un chemin nettement plus simple résout sans ses notions, quand
+  l'énoncé n'impose aucune méthode. Son motif commence alors exactement par `Contournable :`, suivi du chemin
+  plus simple. Ce préfixe n'a aucun effet côté fonction : il sert à retrouver ces refus, pour réécrire leur
+  énoncé plus tard.
 
 ## Les tâches
 
@@ -139,11 +138,10 @@ Deux tâches planifiées de Claude Code. Leur prompt est versionné dans
 
 | Quoi | Où |
 | --- | --- |
-| Les règles : le brief, le dépôt, la vérification à l'aveugle, le reclassement | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`, `relevel-questions.ts`) |
+| Les règles : le brief, le dépôt, la vérification à l'aveugle | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`) |
 | Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
 | Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
 | Les routes, les jetons | `apps/functions/src/questions/` ; les clés : `apps/functions/src/auth.ts` |
-| Le lancement du reclassement, toutes les 5 minutes | `apps/api/src/workshop/relevel-job.ts` |
 | Les derniers refus, en lecture seule | `scripts/src/workshop/refused-questions.ts` ([scripts](../scripts/README.md#les-refus-des-ateliers)) |
 
 ## Tests
@@ -151,5 +149,4 @@ Deux tâches planifiées de Claude Code. Leur prompt est versionné dans
 - `packages/domain/src/quiz/tests/workshop.test.ts` : les règles, sur une banque en mémoire.
 - `apps/functions/src/app.test.ts` : les rôles, hors base.
 - `apps/functions/src/questions/questions.test.ts` : les routes, hors base.
-- `apps/functions/src/questions/questions.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée, reclassement compris.
-- `apps/api/src/workshop/relevel-job.test.ts` : le rythme du reclassement (au démarrage, puis à intervalle, sans chevauchement).
+- `apps/functions/src/questions/questions.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée.
