@@ -186,8 +186,6 @@ export function App() {
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryDrawPage />} />
         <Route path="/decouverte/:slug" element={<DiscoveryPage />} />
-        {/* The lemon page is no longer offered (its code stays, unrouted): old links lead home. */}
-        <Route path="/citron" element={<Navigate to="/" replace />} />
         {/* The notions and their links, as a map: open to everyone. */}
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />

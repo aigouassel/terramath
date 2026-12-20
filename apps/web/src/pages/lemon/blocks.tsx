@@ -1,6 +1,6 @@
 import { ReferenceList, type Reference } from "@terramath/ui";
 
-/* The references of /citron (LemonPage), and the list that shows them at the end of the page. */
+/* The references of the lemon page (LemonPage), and the list that shows them at the end of the page. */
 
 export const BERRY_HANNAY: Reference = {
   title: "Umbilic points on Gaussian random surfaces",

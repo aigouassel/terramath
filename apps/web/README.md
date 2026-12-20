@@ -76,9 +76,8 @@ trouve aussi « La carte » et « Les exercices » ; un visiteur aussi, sur les 
 trouve le logo, qui mène à l'accueil, l'index des domaines. Sur l'accueil et en mode découverte, un visiteur trouve
 aussi « Créer un compte » à côté de « Se connecter ».
 
-Quatre anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`,
-`/domaines` vers `/` (niveau compris), `/citron` vers `/` (la page n'est plus proposée ; son code reste dans
-`src/pages/lemon/`).
+Trois anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`,
+`/domaines` vers `/` (niveau compris). La page du citron n'a plus de route : son code reste dans `src/pages/lemon/`.
 
 ## Le cache
 

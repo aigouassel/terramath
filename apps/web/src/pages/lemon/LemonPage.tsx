@@ -14,7 +14,7 @@ import {
 } from "./blocks.tsx";
 
 /**
- * /citron, open to everyone: the lemon as a remarkable mathematical object. Statements in
+ * The lemon page: the lemon as a remarkable mathematical object. Statements in
  * textbook frames with folded proofs, named theorems, light humour in the titles only, the
  * third person throughout. A floating table of contents follows the reading.
  */
@@ -53,7 +53,7 @@ const FAMILY = [
   },
 ];
 
-/** The lemon as a mathematical object. Kept in the code but no longer routed: "/citron" leads home. */
+/** The lemon as a mathematical object. Kept in the code, but no route serves it. */
 export function LemonPage() {
   const visitor = useCurrentUser().current.kind === "visitor";
   return (
