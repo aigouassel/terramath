@@ -75,7 +75,9 @@ export const Results = meta.story({
   name: "Avec des propositions",
   render: () => <Demo initialQuery="cauchy schw" groups={GROUPS} />,
   play: async ({ canvasElement, userEvent, step }) => {
-    const canvas = within(canvasElement);
+    // The palette is rendered in <body>, outside the story's canvas.
+    const body = canvasElement.ownerDocument.body;
+    const canvas = within(body);
     const field = canvas.getByRole("combobox", { name: "Rechercher dans TerraMath" });
     const options = canvas.getAllByRole("option");
 
@@ -98,7 +100,7 @@ export const Results = meta.story({
 
     await step("Escape closes the palette", async () => {
       await userEvent.keyboard("{Escape}");
-      await expect(canvasElement.querySelector("dialog")).not.toHaveAttribute("open");
+      await expect(body.querySelector("dialog")).not.toHaveAttribute("open");
     });
   },
 });

@@ -136,7 +136,6 @@ export const WithSearch = meta.story({
   name: "Avec la recherche",
   args: {
     start: <Logo wordmark="wide" />,
-    search: <IconButton aria-label="Rechercher" aria-keyshortcuts="Meta+K Control+K" icon={<Search size={20} strokeWidth={1.75} />} />,
     center: (
       <>
         <Link variant="nav" href="#domaines" current>
@@ -147,8 +146,10 @@ export const WithSearch = meta.story({
         </Link>
       </>
     ),
+    // The magnifier that opens a SearchPalette, first of the buttons on the right.
     end: (
       <>
+        <IconButton aria-label="Rechercher" aria-keyshortcuts="Meta+K Control+K" icon={<Search size={20} strokeWidth={1.75} />} />
         {themeButton}
         <IconButton aria-label="Menu du compte" icon={<CircleUserRound size={22} strokeWidth={1.75} />} />
       </>

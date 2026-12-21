@@ -8,7 +8,8 @@ elle ne demande pas de compte.
 
 ## Dans l'app
 
-- **Dans l'en-tête, sur toutes les pages** : une loupe, à côté du logo (à droite de la barre sur un téléphone).
+- **Dans l'en-tête, sur toutes les pages** : une loupe, la première des icônes de droite (dans le menu burger
+  sur un téléphone).
   Le raccourci **⌘K** (Mac) ou **Ctrl K** ouvre aussi la recherche, de n'importe où ; il n'est pas affiché,
   seulement annoncé aux lecteurs d'écran (`aria-keyshortcuts`).
 - Il ouvre une **palette** : le champ en haut, et dessous, pendant la frappe, les 5 premières notions et les 5
@@ -24,7 +25,7 @@ elle ne demande pas de compte.
     « Voir tous les résultats », mène à la page de recherche. Échap ferme.
 - **La page `/recherche?q=…`** reprend la recherche en entier : un champ, puis toutes les notions et toutes les
   fiches trouvées (jusqu'à 50 de chaque), en deux tableaux. Le texte vit dans l'adresse, pour partager une
-  recherche. Composants : `SearchPalette`, un `IconButton` et l'emplacement `search` d'`AppHeader`
+  recherche. Composants : `SearchPalette` et un `IconButton` dans l'emplacement `end` d'`AppHeader`
   ([design system](../packages/ui/README.md)) ; le reste dans `apps/web/src/search/`.
 - La [bibliothèque](notions.md#la-bibliothèque) garde sa propre recherche, par titre et avec ses filtres.
 

@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { useLinkComponent } from "../../provider/LinkProvider.tsx";
 import { cx } from "../../utils/cx.ts";
 import { Spinner } from "../Spinner/Spinner.tsx";
@@ -58,6 +59,10 @@ export type SearchPaletteProps = {
  * The field is an ARIA combobox: the arrows move through the proposals while the focus stays
  * in the field (aria-activedescendant), Enter follows the one chosen, or calls `onSubmit` when
  * none is. Each proposal is a link of the app (LinkProvider): the palette knows no router.
+ *
+ * The <dialog> is rendered in <body> (a portal), wherever the palette is placed: a closed burger
+ * menu (display: none) would otherwise hide it while open, and the styles of the place would
+ * reach its links.
  */
 export function SearchPalette({
   open,
@@ -127,7 +132,7 @@ export function SearchPalette({
   };
 
   let index = -1;
-  return (
+  return createPortal(
     <dialog ref={ref} className={cx(styles.dialog, className)} aria-label={label} onClose={onClose} onClick={onClick}>
       <div className={styles.panel}>
         <div className={styles.field}>
@@ -199,6 +204,7 @@ export function SearchPalette({
           </div>
         )}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

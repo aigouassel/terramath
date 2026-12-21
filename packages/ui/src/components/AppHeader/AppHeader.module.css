@@ -31,16 +31,8 @@
   min-width: 0;
 }
 
-/* The search, after the logo. */
-.search {
-  display: flex;
-  align-items: center;
-  margin-left: var(--space-4);
-}
-
-/* The links of the start slot itself (logo, back link) keep the text colour and lose the
-   underline; not those of the search, whose palette is rendered inside the same column. */
-.start > a {
+/* Links in the start slot (logo, back link) keep the text colour and lose the underline. */
+.start a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-0-5);
@@ -84,15 +76,6 @@
 
   .burger {
     display: block;
-  }
-
-  /* The start takes the free width, so the search sits on the right, next to the burger. */
-  .withCenter .start {
-    flex: 1;
-  }
-
-  .search {
-    margin-left: auto;
   }
 
   .menu {
