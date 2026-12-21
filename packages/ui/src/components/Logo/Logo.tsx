@@ -18,8 +18,17 @@ const HOLE =
 const WALL =
   'M -20 -10 H 20 V 10 H -20 Z M -16.83 4.2 A 23.27 23.27 0 0 1 16.83 4.2 A 23.27 23.27 0 0 1 -16.83 4.2 Z';
 
-/** The lemon, alone: favicon-sized mark. Decorative next to the wordmark. */
-export function LemonMark({ size = 22 }: { size?: number }) {
+/**
+ * The lemon, alone: favicon-sized mark. Decorative next to the wordmark. `holed` (default) is
+ * the "citron troué"; `solid` the same lemon without its hole (the header's logo).
+ */
+export function LemonMark({
+  size = 22,
+  variant = 'holed',
+}: {
+  size?: number;
+  variant?: 'holed' | 'solid';
+}) {
   // One clip path per instance: two marks on a page must not share an id.
   const clipId = `lemon-hole-${useId().replace(/[^\w-]/g, '')}`;
   return (
@@ -30,26 +39,35 @@ export function LemonMark({ size = 22 }: { size?: number }) {
       aria-hidden="true"
       className={styles.mark}
     >
-      <defs>
-        <clipPath id={clipId}>
-          <path d={HOLE} />
-        </clipPath>
-      </defs>
-      <g transform="rotate(-28)">
-        <path d={TIPS} className={styles.peel} />
-        <path
-          d={`${OUTER} ${HOLE}`}
-          fillRule="evenodd"
-          className={styles.peel}
-        />
-        <path
-          d={WALL}
-          fillRule="evenodd"
-          clipPath={`url(#${clipId})`}
-          className={styles.wall}
-        />
-        <path d={`${TIPS} ${OUTER} ${HOLE}`} className={styles.outline} />
-      </g>
+      {variant === 'solid' ? (
+        <g transform="rotate(-28)">
+          <path d={`${TIPS} ${OUTER}`} className={styles.peel} />
+          <path d={`${TIPS} ${OUTER}`} className={styles.outline} />
+        </g>
+      ) : (
+        <>
+          <defs>
+            <clipPath id={clipId}>
+              <path d={HOLE} />
+            </clipPath>
+          </defs>
+          <g transform="rotate(-28)">
+            <path d={TIPS} className={styles.peel} />
+            <path
+              d={`${OUTER} ${HOLE}`}
+              fillRule="evenodd"
+              className={styles.peel}
+            />
+            <path
+              d={WALL}
+              fillRule="evenodd"
+              clipPath={`url(#${clipId})`}
+              className={styles.wall}
+            />
+            <path d={`${TIPS} ${OUTER} ${HOLE}`} className={styles.outline} />
+          </g>
+        </>
+      )}
     </svg>
   );
 }
@@ -64,7 +82,7 @@ export type LogoProps = {
   className?: string;
 };
 
-/** The lemon and the wordmark "TerraMath", in the serif. */
+/** The solid lemon and the wordmark, in the serif. */
 export function Logo({
   size = 'md',
   wordmark = 'always',
@@ -72,7 +90,7 @@ export function Logo({
 }: LogoProps) {
   return (
     <span className={cx(styles.logo, styles[size], className)}>
-      <LemonMark size={size === 'lg' ? 28 : 22} />
+      <LemonMark size={size === 'lg' ? 28 : 22} variant="solid" />
       <span className={styles.wordmarkWide}>Accueil</span>
     </span>
   );
