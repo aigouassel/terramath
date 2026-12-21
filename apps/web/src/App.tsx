@@ -76,12 +76,6 @@ export function App() {
   const { pathname, search } = useLocation();
   const signedIn = current.kind === 'signedIn';
   const visitor = current.kind === 'visitor';
-  // The home page and discovery invite a visitor to sign up, next to "Se connecter".
-  const offerSignUp =
-    visitor &&
-    (pathname === '/' ||
-      pathname === '/decouverte' ||
-      pathname.startsWith('/decouverte/'));
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
   // also finds the map and the exercises there; a visitor, on the public pages.
   const publicPage =
@@ -149,7 +143,7 @@ export function App() {
               onClick={openDisplay}
             />
             {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
-            {pathname !== '/connexion' && <UserMenu signUp={offerSignUp} />}
+            {pathname !== '/connexion' && <UserMenu />}
           </>
         }
       />

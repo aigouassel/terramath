@@ -4,9 +4,8 @@ import {
   DropdownSection,
   DropdownSeparator,
   IconButton,
-  LinkButton,
 } from "@terramath/ui";
-import { CircleUserRound, LogOut, Settings } from "lucide-react";
+import { CircleUserRound, LogIn, LogOut, Menu, Settings, UserPlus } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { signInPath } from "./returnPath.ts";
 import { useCurrentUser } from "./useCurrentUser.ts";
@@ -14,16 +13,11 @@ import styles from "./UserMenu.module.css";
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
-type Props = {
-  /** Also offer "Créer un compte" to a signed-out visitor (home page, discovery mode). */
-  signUp?: boolean;
-};
-
 /**
- * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
- * settings, the lemon page, sign out). Usage and display are reached from the settings.
+ * Signed out: a burger menu with "Se connecter" and "Créer un compte". Signed in: the account
+ * menu (email, settings, sign out). Usage and display are reached from the settings.
  */
-export function UserMenu({ signUp = false }: Props) {
+export function UserMenu() {
   const { current, signOut } = useCurrentUser();
   const navigate = useNavigate();
   // Signing in from a page leads back to it.
@@ -33,16 +27,23 @@ export function UserMenu({ signUp = false }: Props) {
   if (current.kind === "loading") return null;
   if (current.kind === "visitor") {
     return (
-      <>
-        <LinkButton variant="invisible" href={signInPath(here)} className={signUp ? styles.hideNarrow : undefined}>
-          Se connecter
-        </LinkButton>
-        {signUp && (
-          <LinkButton variant="primary" href={signInPath(here, { signUp: true })}>
-            Créer un compte
-          </LinkButton>
+      <Dropdown
+        label="Menu de connexion"
+        trigger={(props) => (
+          <IconButton aria-label="Se connecter ou créer un compte" icon={<Menu size={22} strokeWidth={1.75} aria-hidden="true" />} {...props} />
         )}
-      </>
+      >
+        {(close) => (
+          <>
+            <DropdownItem href={signInPath(here)} onClick={close} icon={<LogIn {...icon} />}>
+              Se connecter
+            </DropdownItem>
+            <DropdownItem href={signInPath(here, { signUp: true })} onClick={close} icon={<UserPlus {...icon} />}>
+              Créer un compte
+            </DropdownItem>
+          </>
+        )}
+      </Dropdown>
     );
   }
 

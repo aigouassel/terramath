@@ -30,7 +30,7 @@ préférés) est une autre lecture, faite seulement pour un utilisateur connect�
 ### Le retour après la connexion
 
 La connexion ramène à la page d'où l'on vient. Une page réservée aux utilisateurs connectés (`/parametres`) envoie un visiteur vers `/connexion?retour=<page demandée>` ; « Se connecter » et « Créer un
-compte », dans la barre du haut et en mode découverte, portent de la même façon la page courante. Une fois
+compte », dans le menu burger de la barre du haut et en mode découverte, portent de la même façon la page courante. Une fois
 connecté, par code ou par Google, on arrive sur cette page ; sans `retour` (depuis l'accueil), sur l'accueil. Seul un chemin de l'app est suivi : une adresse qui mène ailleurs est ignorée, et on
 arrive sur l'accueil.
 

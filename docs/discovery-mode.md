@@ -13,8 +13,7 @@ jamais ce qu'il a coûté à son auteur.
    « Nouveau quiz », le quiz sur mesure restant l'action mise en avant.
    C'est une page distincte de `/quiz/:slug`, la page du quiz de son auteur.
 2. **Nav bar** (visiteur sans compte) : comme sur l'accueil, le logo ; à droite, le thème,
-   « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
-   « Se connecter » disparaît : il mène à la même page que « Créer un compte ».
+   un menu burger qui rassemble « Se connecter » et « Créer un compte », comme sur toutes les pages.
 3. **Une ligne d'information**, discrète, au-dessus des questions : rien n'est enregistré. Pour un visiteur
    sans compte, un lien « Créer un compte ». Pour tout le monde, un lien « tires-en un ici » tire un autre
    quiz et l'ouvre (nouvelle adresse).

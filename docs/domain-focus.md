@@ -151,7 +151,7 @@ liste de liens vers des pages que l'index montre déjà. **L'accueil de tous, vi
 est l'index des domaines** ([#122](https://github.com/aigouassel/terramath/issues/122)).
 
 - **`/`** est l'adresse de l'index, publique : la landing page qui présentait l'app aux visiteurs a disparu.
-  Un visiteur y trouve « Créer un compte » dans la barre du haut, à côté de « Se connecter ».
+  Un visiteur y trouve « Se connecter » et « Créer un compte » dans le menu burger de la barre du haut.
 - **`/domaines`** redirige vers `/`, en gardant le niveau (`?niveau=`) : les anciens liens mènent toujours
   à l'index.
 
