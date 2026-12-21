@@ -92,6 +92,40 @@ export type SheetId = string;
 /** A sheet as a list shows it (a read projection): its kind and its notion, not its content. */
 export type SheetSummary = { id: SheetId; kind: SheetKind; notion: Notion };
 
+/*
+ * The search (see docs/search.md): notions by their title, verified sheets by their text.
+ */
+
+/** The parts of a sheet a search can find, in the order of the sheet (course, then method). */
+export const SHEET_SECTIONS = [
+  "intro",
+  "definitions",
+  "theorems",
+  "examples",
+  "goal",
+  "whenToUse",
+  "steps",
+  "pitfalls",
+  "workedExample",
+] as const;
+export type SheetSection = (typeof SHEET_SECTIONS)[number];
+
+/**
+ * The item of a sheet where a search found its words: its section, its position in a list
+ * section (`null` for a single text), and its heading when it has one (a defined term, the name
+ * of a theorem, the title of a step), in Markdown with LaTeX.
+ */
+export type SheetMatch = { section: SheetSection; index: number | null; heading: string | null };
+
+/**
+ * A sheet a search found: its kind, its notion, and the item that holds the words. `match` is
+ * `null` when no single item holds them all (the words are spread over the sheet).
+ */
+export type SheetHit = SheetSummary & { match: SheetMatch | null };
+
+/** What a search finds, each list from the most relevant. */
+export type StudySearchResults = { notions: Notion[]; sheets: SheetHit[] };
+
 /**
  * Where a sheet of the bank stands (see docs/sheet-workshop.md). Only a `verified` sheet is
  * served. A hand-written sheet is `verified` when synced; one from the sheet workshop enters

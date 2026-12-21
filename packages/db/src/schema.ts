@@ -223,6 +223,13 @@ export const reference = pgTable(
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /*
+ * The search (docs/search.md) runs on Postgres full-text search, with the `french_unaccent`
+ * configuration: French stems, case and accents ignored. The configuration and the `unaccent`
+ * extension it needs are created by the migration 0031_search.sql, not by Drizzle.
+ */
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/*
  * A user's Anthropic API key (BYOK), encrypted by the API (see src/byok/keyring.ts).
  * Only ciphertext is stored; `last_four` lets the UI show `sk-ant-…abcd` without decrypting.
  * One key per user: the primary key is the user id.
@@ -306,6 +313,8 @@ export const notion = pgTable(
   (t) => [
     uniqueIndex("notion_slug_idx").on(t.slug),
     index("notion_domain_level_idx").on(t.domain, t.level),
+    // The search by title (docs/search.md); a query must use the same expression to use it.
+    index("notion_title_search_idx").using("gin", sql`to_tsvector('french_unaccent', ${t.title})`),
     check("notion_slug_check", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 );
@@ -458,9 +467,20 @@ export const sheet = pgTable(
     status: sheetStatusEnum("status").notNull().default("pending"),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
+    /*
+     * Every text of the content, for the search (docs/search.md), kept by Postgres on each write.
+     * The headings (defined terms, theorem names, step titles, a method's goal) weigh A, every
+     * text B: a word in a heading ranks higher.
+     */
+    searchVector: tsvector("search_vector")
+      .notNull()
+      .generatedAlwaysAs(
+        sql`setweight(jsonb_to_tsvector('french_unaccent', jsonb_path_query_array(content, '$.definitions[*].term') || jsonb_path_query_array(content, '$.theorems[*].name') || jsonb_path_query_array(content, '$.steps[*].title') || jsonb_path_query_array(content, '$.goal'), '["string"]'), 'A') || setweight(jsonb_to_tsvector('french_unaccent', content, '["string"]'), 'B')`,
+      ),
   },
   (t) => [
     index("sheet_notion_idx").on(t.notionId),
+    index("sheet_search_idx").using("gin", t.searchVector),
     // The bank holds one sheet per notion and kind, whatever its status.
     uniqueIndex("sheet_notion_kind_idx").on(t.notionId, t.kind),
   ],

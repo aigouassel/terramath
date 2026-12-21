@@ -27,7 +27,7 @@ sql/                   les scripts SQL à lancer à la main (le compte de test d
 | `@terramath/db/schema` | les tables et les enums |
 | `@terramath/db/account` | `DrizzleAnthropicKeyRepository`, `DrizzleProfileRepository`, `DrizzleUsageRepository`, `Keyring`, `SealedSecret` |
 | `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleRevisionRepository`, `DrizzleTutoringRepository`, `DrizzleGenerationRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
-| `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleSheetWorkshopRepository`, `DrizzleStudentRepository` |
+| `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSearchRepository`, `DrizzleSheetRepository`, `DrizzleSheetWorkshopRepository`, `DrizzleStudentRepository` |
 
 ## Conventions
 
@@ -53,7 +53,8 @@ pnpm --filter @terramath/db studio         # Drizzle Studio
   `MAIN_DATABASE_URL` pour `main`). Les branches et la règle de synchronisation sont décrites dans le
   [README de l'API](../../apps/api/README.md#base-de-données).
 - Une migration générée peut se compléter à la main, quand il faut dire ce que valent les lignes déjà là
-  (`0018_question_status.sql`).
+  (`0018_question_status.sql`), ou créer ce que Drizzle ne connaît pas : l'extension `unaccent` et la
+  configuration de recherche `french_unaccent` (`0031_search.sql`, voir [la recherche](../../docs/search.md#le-moteur)).
 
 ## Le compte de test de dev
 
@@ -74,5 +75,5 @@ pnpm --filter @terramath/db dev-test-account
 ## Tests
 
 `pnpm test --project db` : les titres des quiz, sans base. Les repositories se testent à travers les routes
-(ou directement, comme `DrizzleTutoringRepository` dans `apps/api/src/tutoring/`), contre la branche `dev`, dans les projets `api:int` de [`apps/api`](../../apps/api/README.md#tests) et `functions:int` de
+(ou directement, comme `DrizzleTutoringRepository` dans `apps/api/src/tutoring/` et `DrizzleSearchRepository` dans `apps/api/src/search/`), contre la branche `dev`, dans les projets `api:int` de [`apps/api`](../../apps/api/README.md#tests) et `functions:int` de
 [`apps/functions`](../../apps/functions/README.md#tests).

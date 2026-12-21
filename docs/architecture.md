@@ -48,20 +48,22 @@ contexte il parle.
 | --- | --- |
 | `entities/notion.ts` | `Notion` (`create` vérifie le titre, `restore`, `byTitle`, `mayPrecede`), `InvalidNotionError` |
 | `value-objects/notion-slug.ts` | `NotionSlug` (`create` vérifie le motif, `restore`, `problemOf`), `NOTION_SLUG_PATTERN`, `InvalidNotionSlugError` |
+| `value-objects/search-query.ts` | `SearchQuery` : ce que le lecteur a tapé dans la [recherche](search.md), en mots (lettres et chiffres seulement, le dernier peut être en cours de frappe) |
 | `entities/notion-graph.ts` | `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `edgesOf`, `findCycle` |
 | `entities/programme.ts` | `levelsCoveredBy` : les niveaux où un domaine a au moins une notion ; `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
 | `entities/sheet.ts` | `Sheet` (`summary`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
 | `entities/student.ts` | `favouriteDomainsOf`, `levelOf` (le niveau gardé pour un domaine, sinon le niveau global ; plus lu par l'app) |
-| `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts` (`sheetWorkshopDomain` : le domaine en cours), `submit-sheets.ts`, `settle-sheet.ts` ; l'[atelier d'avancement](progress-workshop.md) : `report-progress.ts` (`reportProgress`) |
+| `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque), `search-study.ts` (`searchStudy` : la [recherche](search.md), bornée à `SEARCH_MAX_LIMIT` résultats de chaque sorte) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts` (`sheetWorkshopDomain` : le domaine en cours), `submit-sheets.ts`, `settle-sheet.ts` ; l'[atelier d'avancement](progress-workshop.md) : `report-progress.ts` (`reportProgress`) |
 | `repositories/notion-repository.ts` | le port `NotionRepository` (`graph`, `neighbourhood`) |
 | `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`), qui ne lit que les fiches vérifiées |
+| `repositories/search-repository.ts` | le port `SearchRepository` (`search` : les notions par leur titre, les fiches vérifiées par leur texte) |
 | `repositories/progress-repository.ts` | le port `ProgressRepository` (`material` : chaque notion avec ses fiches ; `exercises` : les exercices par niveau, domaine et statut) |
 | `repositories/sheet-workshop-repository.ts` | le port `SheetWorkshopRepository` (`lackingSheets`, `takenKinds`, `addPending`, `pending`, `settle`, `countByStatus`, `refused`) |
 | `repositories/student-repository.ts` | le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
-| `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`, `SHEET_STATUSES`), les types de l'atelier de fiches et de celui d'avancement, `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
+| `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`, `SHEET_STATUSES`), les types de l'atelier de fiches et de celui d'avancement, `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`), les résultats d'une recherche (`SHEET_SECTIONS`, `SheetMatch`, `SheetHit`, `StudySearchResults`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
 
 Leurs implémentations Drizzle sont dans `packages/db/src/study/`. Les règles des fiches se testent en
-mémoire (`tests/sheet.test.ts`, `tests/sheet-workshop.test.ts`, `tests/progress.test.ts`), sans base.
+mémoire (`tests/sheet.test.ts`, `tests/sheet-workshop.test.ts`, `tests/progress.test.ts`, `tests/search.test.ts`), sans base.
 
 ## Les décisions
 

@@ -41,6 +41,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | Le graphe de notions, la carte, les domaines, la page d'une notion, la bibliothèque | [Notions](docs/notions.md) |
 | Les domaines en focus, le niveau par domaine (à construire) | [Domaines en focus](docs/domain-focus.md) |
 | Les fiches de cours et de méthode | [Fiches et notions](docs/study-sheets.md) |
+| La recherche dans les notions et le texte des fiches | [Recherche](docs/search.md) |
 | Les pages des quiz, la génération, la correction, la consommation | [Quiz](docs/quiz.md) |
 | La composition d'un quiz à partir de la banque partagée | [Banque de questions](docs/question-bank.md) |
 | Les exercices : une question publique avec son corrigé, la page Exercices, tirer un exercice (à construire) | [Exercices](docs/exercises.md) |
