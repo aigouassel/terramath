@@ -1,11 +1,32 @@
 # La recherche
 
-> **Statut : en construction** ([#126](https://github.com/aigouassel/terramath/issues/126)). Le moteur et la
-> route existent ; l'interface (le champ de l'en-tête, la page `/recherche`) vient ensuite.
+> **Statut : implémenté** ([#126](https://github.com/aigouassel/terramath/issues/126)).
 
 Une recherche, accessible depuis toutes les pages, trouve les **notions** par leur titre (les 418, avec ou sans
 fiche) et les **fiches** de cours et de méthode par leur texte. Comme la carte et les fiches, elle est publique :
 elle ne demande pas de compte.
+
+## Dans l'app
+
+- **Dans l'en-tête, sur toutes les pages** : « Rechercher », réduit à une loupe sur une fenêtre étroite, à côté du
+  logo (à droite de la barre sur un téléphone). Le raccourci **⌘K** (Mac, iPhone, iPad) ou **Ctrl K** l'ouvre
+  aussi, de n'importe où.
+- Il ouvre une **palette** : le champ en haut, et dessous, pendant la frappe, les 5 premières notions et les 5
+  premières fiches. La recherche part quand la frappe marque une pause (200 ms) ; les propositions du texte
+  précédent restent affichées en attendant les nouvelles.
+  - Une notion se montre avec son domaine et son niveau ; elle mène à sa page.
+  - Une fiche se montre par l'intitulé de l'élément trouvé, formules rendues (« Inégalité de Cauchy-Schwarz »),
+    puis ce qu'il est, le type de fiche et sa notion (« Théorème · Fiche de cours · Espaces préhilbertiens et
+    euclidiens »). Un élément sans intitulé se nomme par sa place (« Piège 2 · Fiche méthode ») ; quand les mots
+    sont répartis dans la fiche, la fiche se montre par sa notion. Elle mène à son onglet sur la page de sa notion
+    (`?fiche=methode` pour la méthode).
+  - Les flèches parcourent les propositions, Entrée suit celle choisie ; **Entrée sans proposition choisie**, ou
+    « Voir tous les résultats », mène à la page de recherche. Échap ferme.
+- **La page `/recherche?q=…`** reprend la recherche en entier : un champ, puis toutes les notions et toutes les
+  fiches trouvées (jusqu'à 50 de chaque), en deux tableaux. Le texte vit dans l'adresse, pour partager une
+  recherche. Composants : `SearchPalette`, `SearchButton` et l'emplacement `search` d'`AppHeader`
+  ([design system](../packages/ui/README.md)) ; le reste dans `apps/web/src/search/`.
+- La [bibliothèque](notions.md#la-bibliothèque) garde sa propre recherche, par titre et avec ses filtres.
 
 ## Ce qu'on tape
 

@@ -46,6 +46,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Un domaine lu à un niveau : l'index des domaines filtré par niveau, la page d'un domaine limitée aux niveaux qu'il couvre et en focus sur le niveau demandé, pour tous ; plus de niveau par domaine dans le profil ; le quiz sur mesure part du niveau seul ([conception](domain-focus.md)) ([#102](https://github.com/aigouassel/terramath/issues/102))
 - [x] Niveau M2 : le niveau dans le code, 71 notions sur quatorze domaines dont trois nouveaux (géométrie algébrique, EDP, calcul stochastique) ; leurs fiches et leurs questions par les ateliers ([suivi](m2.md)) ([#98](https://github.com/aigouassel/terramath/issues/98))
 - [x] L'index des domaines devient l'accueil de tous, sur `/` ; la landing page disparaît ([conception](domain-focus.md#laccueil-et-lindex-des-domaines)) ([#122](https://github.com/aigouassel/terramath/issues/122))
+- [x] Recherche globale : depuis l'en-tête (⌘K / Ctrl K) et sur `/recherche`, les notions par leur titre et les fiches par leur texte, en plein texte Postgres ([recherche](search.md)) ([#126](https://github.com/aigouassel/terramath/issues/126))
 - [x] La page du citron n'est plus proposée : l'adresse `/citron` n'existe plus, son code reste ([#123](https://github.com/aigouassel/terramath/issues/123))
 - [ ] Page d'une notion : sa place dans le programme de son domaine, avec la notion précédente et la suivante, pour tous (pas d'issue pour l'instant)
 

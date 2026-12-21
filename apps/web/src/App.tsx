@@ -25,6 +25,8 @@ import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { DomainPage } from './pages/DomainPage.tsx';
 import { DomainsPage } from './pages/DomainsPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
+import { SearchPage } from './pages/SearchPage.tsx';
+import { SearchDialog } from './search/SearchDialog.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { ExercisePage } from './pages/ExercisePage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
@@ -83,7 +85,7 @@ export function App() {
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
   // also finds the map and the exercises there; a visitor, on the public pages.
   const publicPage =
-    ['/', '/carte', '/bibliotheque', '/exercices', '/quiz'].includes(pathname) ||
+    ['/', '/carte', '/bibliotheque', '/recherche', '/exercices', '/quiz'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
     pathname.startsWith('/exercice/') ||
     pathname.startsWith('/notions/');
@@ -101,6 +103,8 @@ export function App() {
     <LinkProvider component={RouterAnchor}>
       <AppHeader
         start={start}
+        // The search, public, on every page.
+        search={<SearchDialog />}
         center={
           <>
             <Link
@@ -189,6 +193,7 @@ export function App() {
         {/* The notions and their links, as a map: open to everyone. */}
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
+        <Route path="/recherche" element={<SearchPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
         <Route path="/exercice/:questionId" element={<ExercisePage />} />
         <Route path="/domaines" element={<DomainsRedirect />} />

@@ -2,7 +2,7 @@ import type { UsagePeriod } from "../usage.ts";
 
 /*
  * Every cache key of the app, in two families:
- *   public   the same for everyone (map, notions, sheets, discovery): kept a while, like the
+ *   public   the same for everyone (map, notions, sheets, search, discovery): kept a while, like the
  *            API's own `Cache-Control: public, max-age=300`
  *   account  the signed-in user's own data: always revalidated, and dropped at sign-out
  * Keys are arrays from general to specific: invalidating ["account", "quizzes"] also reaches
@@ -14,6 +14,7 @@ export const keys = {
   notion: (slug: string) => ["public", "notions", slug] as const,
   library: () => ["public", "sheets"] as const,
   sheet: (id: string) => ["public", "sheets", id] as const,
+  search: (query: string, limit: number) => ["public", "search", query, limit] as const,
   discoveryQuiz: (slug: string) => ["public", "discovery", slug] as const,
   exercises: () => ["public", "exercises"] as const,
   exercise: (id: string) => ["public", "exercises", id] as const,

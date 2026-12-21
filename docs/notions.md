@@ -242,7 +242,8 @@ La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : 
 
 ## La bibliothèque
 
-`/bibliotheque` est une page de recherche dans les fiches ([Fiches et notions](study-sheets.md)).
+`/bibliotheque` est une page de recherche dans les fiches ([Fiches et notions](study-sheets.md)), par le titre de leur
+notion. Pour chercher dans le texte des fiches, ou parmi toutes les notions : la [recherche globale](search.md).
 
 - **À gauche**, une colonne qui reste en vue : une recherche sur le titre (sans tenir compte des majuscules ni
   des accents), des cases pour le niveau, et un menu pour choisir un ou plusieurs domaines.

@@ -1,0 +1,34 @@
+.field {
+  display: block;
+  margin-bottom: var(--space-8);
+}
+
+.status {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+/* The results of the previous text, while the new ones come. */
+.results[aria-busy="true"] {
+  opacity: var(--opacity-dimmed);
+}
+
+/* A sheet found: the item, then where it is, one under the other. */
+.found {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}

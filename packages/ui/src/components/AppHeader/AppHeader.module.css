@@ -38,8 +38,9 @@
   margin-left: var(--space-4);
 }
 
-/* Links in the start slot (logo, back link) keep the text colour and lose the underline. */
-.start a {
+/* The links of the start slot itself (logo, back link) keep the text colour and lose the
+   underline; not those of the search, whose palette is rendered inside the same column. */
+.start > a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-0-5);

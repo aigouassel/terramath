@@ -11,7 +11,7 @@ Ce que fait chaque page est décrit par sujet dans [`docs/`](../../docs/) ; la l
 src/App.tsx      les routes et la barre du haut
 src/pages/       une page par fichier ; leurs CSS Modules ne font que de la mise en page
 src/pageState.ts l'état d'une lecture pour les pages (l'erreur du SDK devient un message français)
-src/auth/ byok/ student/ notions/ quiz/ usage/   par sujet : les hooks de lecture et les utilitaires purs
+src/auth/ byok/ student/ notions/ quiz/ search/ usage/   par sujet : les hooks de lecture et les utilitaires purs
 src/i18n/        les libellés français des clés stockées
 src/math/        le rendu Markdown + LaTeX
 src/theme/       les préférences d'affichage
@@ -111,6 +111,8 @@ texte d'interface.
   doivent venir de la même version.
 - **Partout dans l'app** : `src/math/Md.tsx`, un `Prose` du design system autour d'un `MathText`. Le design
   system, lui, ne connaît pas KaTeX : le contenu rendu lui est passé en slot.
+- **Sur une ligne de l'interface** (un intitulé dans une liste de résultats) : `<MathText inline>`, un `<span>`
+  sans paragraphe, pour un texte court ; jamais pour un énoncé.
 
 ## L'affichage
 
