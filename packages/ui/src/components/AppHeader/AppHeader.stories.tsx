@@ -4,6 +4,7 @@ import { LinkButton } from "../Button/Button.tsx";
 import { Link } from "../Link/Link.tsx";
 import { IconButton } from "../IconButton/IconButton.tsx";
 import { Logo } from "../Logo/Logo.tsx";
+import { SearchButton } from "../SearchPalette/SearchPalette.tsx";
 import { AppHeader } from "./AppHeader.tsx";
 
 const meta = preview.meta({
@@ -130,4 +131,28 @@ export const BurgerMenu = meta.story({
   },
   globals: { viewport: { value: "mobile1" } },
   args: signedInWithNavigation,
+});
+
+export const WithSearch = meta.story({
+  name: "Avec la recherche",
+  args: {
+    start: <Logo wordmark="wide" />,
+    search: <SearchButton label="Rechercher" shortcut="⌘K" aria-keyshortcuts="Meta+K Control+K" />,
+    center: (
+      <>
+        <Link variant="nav" href="#domaines" current>
+          Les domaines
+        </Link>
+        <Link variant="nav" href="#bibliotheque">
+          La bibliothèque
+        </Link>
+      </>
+    ),
+    end: (
+      <>
+        {themeButton}
+        <IconButton aria-label="Menu du compte" icon={<CircleUserRound size={22} strokeWidth={1.75} />} />
+      </>
+    ),
+  },
 });

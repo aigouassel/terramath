@@ -14,6 +14,11 @@ export type AppHeaderProps = {
   center?: ReactNode;
   /** Right: icon buttons (theme, account) or the visitor's "Se connecter / Créer un compte". */
   end?: ReactNode;
+  /**
+   * The search (a `SearchButton`), after `start`. It never folds into the burger menu: on a
+   * phone, it moves to the right of the bar, next to the burger.
+   */
+  search?: ReactNode;
   className?: string;
 };
 
@@ -26,7 +31,7 @@ export type AppHeaderProps = {
  * bar. They are rendered once, whatever the width (the panel is the same element as the
  * desktop slots), so a control in `end` keeps its state when the window is resized.
  */
-export function AppHeader({ start, center, end, className }: AppHeaderProps) {
+export function AppHeader({ start, center, end, search, className }: AppHeaderProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const headerRef = useRef<HTMLElement>(null);
@@ -69,7 +74,10 @@ export function AppHeader({ start, center, end, className }: AppHeaderProps) {
   return (
     <header ref={headerRef} className={cx(styles.header, className)}>
       <div className={cx(styles.inner, foldable && styles.withCenter)}>
-        <div className={styles.start}>{start}</div>
+        <div className={styles.start}>
+          {start}
+          {search && <div className={styles.search}>{search}</div>}
+        </div>
         {foldable ? (
           <>
             <div className={styles.burger}>

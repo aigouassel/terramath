@@ -1,0 +1,250 @@
+/* The <dialog> box carries no padding: a click on it (not on the panel) is a click on the
+   backdrop. Set near the top, not centred: the panel grows downwards with the proposals,
+   without moving the field being typed in. */
+.dialog {
+  --palette-width: 640px;
+  --palette-top: 12vh;
+  width: min(var(--palette-width), calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - var(--palette-top) - var(--space-6));
+  margin: var(--palette-top) auto auto;
+  padding: 0;
+  overflow: hidden;
+  /* As thick as a Dialog's border, in the same strong colour. */
+  border: 3px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+/* The field: the whole top of the panel, a hairline under it. */
+.field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fieldIcon {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.input {
+  --palette-field-height: 56px;
+  flex: 1;
+  min-width: 0;
+  height: var(--palette-field-height);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui);
+}
+
+/* The panel's own border frames the field: the focus ring would draw a box inside it. */
+.input:focus-visible {
+  outline: none;
+}
+
+.field:focus-within {
+  border-bottom-color: var(--color-focus);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.spinner {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.listbox[hidden] {
+  display: none;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  line-height: var(--leading-meta);
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-grade);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The proposal chosen with the arrows or under the pointer: a sunk background, and a bar on
+   its left edge, so the choice does not rest on a colour alone. */
+.active {
+  background: var(--color-sunk);
+  box-shadow: inset 3px 0 0 var(--color-text);
+}
+
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  overflow-wrap: anywhere;
+  font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}
+
+.status {
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.status:empty {
+  padding: 0;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-ui);
+}
+
+/* The button in the header: drawn like a field. */
+.button {
+  --search-button-width: 220px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--search-button-width);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.button svg {
+  flex: none;
+}
+
+.buttonLabel {
+  flex: 1;
+  text-align: left;
+}
+
+.shortcut {
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-sunk);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}
+
+/* Under the width where the logo, the field and the header's links fit side by side: the icon
+   alone, on a round 44 px target. */
+@media (width < 1080px) {
+  .button {
+    justify-content: center;
+    width: var(--target-min);
+    padding: 0;
+    border-color: transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  /* Hidden from sight only: it still names the button. */
+  .buttonLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shortcut {
+    display: none;
+  }
+}
+
+/* The header's phone break: the palette nearly at the top of the screen. */
+@media (width < 720px) {
+  .dialog {
+    --palette-top: var(--space-4);
+  }
+}

@@ -31,6 +31,13 @@
   min-width: 0;
 }
 
+/* The search, after the logo. */
+.search {
+  display: flex;
+  align-items: center;
+  margin-left: var(--space-4);
+}
+
 /* Links in the start slot (logo, back link) keep the text colour and lose the underline. */
 .start a {
   display: inline-flex;
@@ -76,6 +83,15 @@
 
   .burger {
     display: block;
+  }
+
+  /* The start takes the free width, so the search sits on the right, next to the burger. */
+  .withCenter .start {
+    flex: 1;
+  }
+
+  .search {
+    margin-left: auto;
   }
 
   .menu {

@@ -22,6 +22,14 @@ export { CheckIndicator, type CheckIndicatorProps } from "./components/CheckIndi
 export { DataTable, type DataTableColumn, type DataTableProps } from "./components/DataTable/DataTable.tsx";
 export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } from "./components/CardGrid/CardGrid.tsx";
 export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";
+export {
+  SearchButton,
+  SearchPalette,
+  type SearchButtonProps,
+  type SearchGroup,
+  type SearchOption,
+  type SearchPaletteProps,
+} from "./components/SearchPalette/SearchPalette.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
 export { Eyebrow, type EyebrowProps } from "./components/Eyebrow/Eyebrow.tsx";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState/EmptyState.tsx";
