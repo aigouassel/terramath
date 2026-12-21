@@ -63,10 +63,10 @@ Ce sont des **adaptations**, pas des simulations : aucune ne reproduit une défi
 
 Le symbole est le « citron troué » (version Volume de la maquette). Les mathématiques derrière ce citron sont racontées dans [docs/citron-mathematique.md](../../docs/citron-mathematique.md). Il existe en trois formes :
 
-- `LemonMark` : le symbole seul, aux tailles d'interface ; `Logo` : le symbole et le mot « TerraMath » (en-tête).
+- `LemonMark` : le symbole seul, aux tailles d'interface, troué par défaut, plein avec `variant="solid"` ; `Logo` : le citron plein et le mot (en-tête).
 - `AnimatedLogo` : le citron qui se construit (compas, trou, puis somme de Riemann), cycle de 12 s en boucle, pour un hero (l'app ne l'affiche plus depuis le retrait de la landing page). Décoratif par défaut, une `label` en fait une image. Avec `prefers-reduced-motion`, il s'affiche fini, sans mouvement.
   Posé en décor derrière un texte, il prend l'opacité `--opacity-decor` (0,6 en clair, 0,92 en sombre, où le papier foncé l'éteint davantage).
-- `apps/web/public/favicon.svg` : le même dessin pour l'onglet. Un fichier statique ne lit pas les tokens : ses couleurs y sont recopiées, à mettre à jour si les tokens `--color-lemon*` changent.
+- `apps/web/public/favicon.svg` : le citron plein, celui de l'en-tête, pour l'onglet. Un fichier statique ne lit pas les tokens : ses couleurs y sont recopiées, à mettre à jour si les tokens `--color-lemon*` changent.
 
 ### Barre du haut
 

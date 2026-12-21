@@ -1,25 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
-  <!-- The "citron troué", Volume version: same drawing as LemonMark in packages/ui.
-       A static file cannot read the CSS tokens, so the colours are written here and follow
-       the browser's colour scheme. -->
+  <!-- The solid lemon: same drawing as LemonMark variant="solid" in packages/ui, the header's
+       logo. A static file cannot read the CSS tokens, so the colours are written here and
+       follow the browser's colour scheme. -->
   <style>
     .peel { fill: #efc531; }
-    .wall { fill: #c8971a; }
     .outline { fill: none; stroke: #26231f; stroke-width: 3; stroke-linejoin: round; }
     @media (prefers-color-scheme: dark) {
-      .wall { fill: #b9890f; }
       .outline { stroke: #eae6dd; }
     }
   </style>
-  <defs>
-    <clipPath id="hole">
-      <path d="M -16.5 0 A 22.51 22.51 0 0 1 16.5 0 A 22.51 22.51 0 0 1 -16.5 0 Z"/>
-    </clipPath>
-  </defs>
   <g transform="rotate(-28)">
-    <path class="peel" d="M 38.2 -3.8 Q 46.8 0 38.2 3.8 Z M -38.2 -3.8 Q -46.8 0 -38.2 3.8 Z"/>
-    <path class="peel" fill-rule="evenodd" d="M -40 0 A 42.09 42.09 0 0 1 40 0 A 42.09 42.09 0 0 1 -40 0 Z M -16.5 0 A 22.51 22.51 0 0 1 16.5 0 A 22.51 22.51 0 0 1 -16.5 0 Z"/>
-    <path class="wall" fill-rule="evenodd" clip-path="url(#hole)" d="M -20 -10 H 20 V 10 H -20 Z M -16.83 4.2 A 23.27 23.27 0 0 1 16.83 4.2 A 23.27 23.27 0 0 1 -16.83 4.2 Z"/>
-    <path class="outline" d="M 38.2 -3.8 Q 46.8 0 38.2 3.8 Z M -38.2 -3.8 Q -46.8 0 -38.2 3.8 Z M -40 0 A 42.09 42.09 0 0 1 40 0 A 42.09 42.09 0 0 1 -40 0 Z M -16.5 0 A 22.51 22.51 0 0 1 16.5 0 A 22.51 22.51 0 0 1 -16.5 0 Z"/>
+    <path class="peel" d="M 38.2 -3.8 Q 46.8 0 38.2 3.8 Z M -38.2 -3.8 Q -46.8 0 -38.2 3.8 Z M -40 0 A 42.09 42.09 0 0 1 40 0 A 42.09 42.09 0 0 1 -40 0 Z"/>
+    <path class="outline" d="M 38.2 -3.8 Q 46.8 0 38.2 3.8 Z M -38.2 -3.8 Q -46.8 0 -38.2 3.8 Z M -40 0 A 42.09 42.09 0 0 1 40 0 A 42.09 42.09 0 0 1 -40 0 Z"/>
   </g>
 </svg>
