@@ -78,3 +78,56 @@ export const VisitorWithNavigation = meta.story({
     ),
   },
 });
+
+const navigation = (
+  <>
+    <Link variant="nav" href="#domaines" current>
+      Les domaines
+    </Link>
+    <Link variant="nav" href="#bibliotheque">
+      La bibliothèque
+    </Link>
+    <Link variant="nav" href="#carte">
+      La carte
+    </Link>
+    <Link variant="nav" href="#exercices">
+      Les exercices
+    </Link>
+  </>
+);
+
+const accountButtons = (
+  <>
+    {themeButton}
+    <IconButton aria-label="Menu du compte" icon={<CircleUserRound size={22} strokeWidth={1.75} />} />
+  </>
+);
+
+const signedInWithNavigation = {
+  start: (
+    <a href="#accueil" aria-label="TerraMath, accueil">
+      <Logo wordmark="wide" />
+    </a>
+  ),
+  center: navigation,
+  end: accountButtons,
+};
+
+export const SignedInWithNavigation = meta.story({
+  name: "Connecté, avec navigation",
+  args: signedInWithNavigation,
+});
+
+export const BurgerMenu = meta.story({
+  name: "Téléphone : menu burger",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sous 720 px, une barre avec un `center` replie `center` et `end` dans un panneau sous la barre, ouvert par le bouton « Menu ». Échap, un clic hors de la barre ou un lien suivi le referment.",
+      },
+    },
+  },
+  globals: { viewport: { value: "mobile1" } },
+  args: signedInWithNavigation,
+});

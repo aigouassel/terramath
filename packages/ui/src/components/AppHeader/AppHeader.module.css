@@ -1,4 +1,5 @@
 .header {
+  position: relative;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
 }
@@ -49,16 +50,66 @@
   gap: var(--space-6);
 }
 
-/* A phone: up to three links between the logo and the buttons, closer together. */
-@media (width < 544px) {
-  .center {
-    gap: var(--space-3);
-  }
-}
-
 .end {
   justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* The burger shows on a phone only. */
+.burger {
+  display: none;
+  justify-self: end;
+}
+
+/* Wide screens: the menu is not a box, its slots are the cells of the bar's grid. */
+.menu {
+  display: contents;
+}
+
+/* A phone: the centre and the end fold into a panel under the bar, opened by the burger. */
+@media (width < 720px) {
+  .withCenter {
+    display: flex;
+  }
+
+  .burger {
+    display: block;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .menu.open {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-popover);
+  }
+
+  /* The links one under the other, as wide as the panel. */
+  .menu .center {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* The buttons on the right, under a hairline: an account dropdown opens leftwards from
+     there, inside the screen. */
+  .menu .end {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
 }
