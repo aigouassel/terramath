@@ -24,17 +24,17 @@ import { UserMenu } from './auth/UserMenu.tsx';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { DomainPage } from './pages/DomainPage.tsx';
 import { DomainsPage } from './pages/DomainsPage.tsx';
-import { LibraryPage } from './pages/LibraryPage.tsx';
-import { SearchPage } from './pages/SearchPage.tsx';
-import { SearchDialog } from './search/SearchDialog.tsx';
-import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { ExercisePage } from './pages/ExercisePage.tsx';
+import { ExercisesPage } from './pages/ExercisesPage.tsx';
+import { LibraryPage } from './pages/LibraryPage.tsx';
+import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
-import { ExercisesPage } from './pages/ExercisesPage.tsx';
+import { SearchPage } from './pages/SearchPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SignInPage } from './pages/SignInPage.tsx';
 import { RouterAnchor } from './routing/RouterAnchor.tsx';
+import { SearchDialog } from './search/SearchDialog.tsx';
 import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { DisplayDialog } from './theme/DisplayDialog.tsx';
 import { useDisplayPreferences } from './theme/useDisplayPreferences.ts';
@@ -85,7 +85,14 @@ export function App() {
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
   // also finds the map and the exercises there; a visitor, on the public pages.
   const publicPage =
-    ['/', '/carte', '/bibliotheque', '/recherche', '/exercices', '/quiz'].includes(pathname) ||
+    [
+      '/',
+      '/carte',
+      '/bibliotheque',
+      '/recherche',
+      '/exercices',
+      '/quiz',
+    ].includes(pathname) ||
     pathname.startsWith('/domaines') ||
     pathname.startsWith('/exercice/') ||
     pathname.startsWith('/notions/');
@@ -103,15 +110,9 @@ export function App() {
     <LinkProvider component={RouterAnchor}>
       <AppHeader
         start={start}
-        // The search, public, on every page.
-        search={<SearchDialog />}
         center={
           <>
-            <Link
-              variant="nav"
-              href="/"
-              current={pathname === '/'}
-            >
+            <Link variant="nav" href="/" current={pathname === '/'}>
               Les domaines
             </Link>
             <Link
@@ -141,6 +142,7 @@ export function App() {
         }
         end={
           <>
+            <SearchDialog />
             <IconButton
               aria-label="Affichage"
               icon={<Eye size={20} strokeWidth={1.75} aria-hidden="true" />}

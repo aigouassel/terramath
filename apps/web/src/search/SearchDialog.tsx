@@ -1,4 +1,5 @@
-import { Link, SearchButton, SearchPalette, type SearchGroup } from "@terramath/ui";
+import { IconButton, Link, SearchPalette, type SearchGroup } from "@terramath/ui";
+import { Search } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import { MathText } from "../math/MathText.tsx";
@@ -8,12 +9,8 @@ import { useSearch } from "./useSearch.ts";
 /** How many notions, and how many sheets, the palette proposes: the page shows the rest. */
 const PALETTE_LIMIT = 5;
 
-/** The shortcut that opens the search: ⌘K on Apple systems, Ctrl K elsewhere. */
-const APPLE = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
-const SHORTCUT = APPLE ? "⌘K" : "Ctrl K";
-
 /**
- * The search of the header (docs/search.md): its button, and the palette it opens, also with
+ * The search of the header (docs/search.md): its magnifier, and the palette it opens, also with
  * ⌘K / Ctrl K from anywhere in the app. The palette proposes the first notions and sheets as
  * the text is typed; Enter with none chosen, or "Voir tous les résultats", leads to /recherche.
  */
@@ -67,7 +64,12 @@ export function SearchDialog() {
 
   return (
     <>
-      <SearchButton label="Rechercher" shortcut={SHORTCUT} aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)} />
+      <IconButton
+        aria-label="Rechercher"
+        aria-keyshortcuts="Meta+K Control+K"
+        icon={<Search size={20} strokeWidth={1.75} aria-hidden="true" />}
+        onClick={() => setOpen(true)}
+      />
       <SearchPalette
         open={open}
         onClose={() => setOpen(false)}

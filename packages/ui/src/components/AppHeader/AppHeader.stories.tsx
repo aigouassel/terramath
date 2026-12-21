@@ -1,10 +1,9 @@
-import { ChevronLeft, CircleUserRound, Moon } from "lucide-react";
+import { ChevronLeft, CircleUserRound, Moon, Search } from "lucide-react";
 import preview from "../../../.storybook/preview.tsx";
 import { LinkButton } from "../Button/Button.tsx";
 import { Link } from "../Link/Link.tsx";
 import { IconButton } from "../IconButton/IconButton.tsx";
 import { Logo } from "../Logo/Logo.tsx";
-import { SearchButton } from "../SearchPalette/SearchPalette.tsx";
 import { AppHeader } from "./AppHeader.tsx";
 
 const meta = preview.meta({
@@ -137,7 +136,7 @@ export const WithSearch = meta.story({
   name: "Avec la recherche",
   args: {
     start: <Logo wordmark="wide" />,
-    search: <SearchButton label="Rechercher" shortcut="⌘K" aria-keyshortcuts="Meta+K Control+K" />,
+    search: <IconButton aria-label="Rechercher" aria-keyshortcuts="Meta+K Control+K" icon={<Search size={20} strokeWidth={1.75} />} />,
     center: (
       <>
         <Link variant="nav" href="#domaines" current>

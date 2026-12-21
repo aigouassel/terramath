@@ -24,7 +24,7 @@ Ce fichier est la vue d'ensemble. Le fonctionnement de chaque partie est décrit
 | `/domaines/:domain` | tous | Le programme d'un domaine par niveau. |
 | `/notions/:slug` | tous | Une notion : sa fiche de cours et sa fiche méthode, ses prérequis, ce à quoi elle mène. |
 | `/bibliotheque` | tous | La recherche dans les fiches, une ligne par notion. |
-| `/recherche` | tous | La recherche globale : les notions par leur titre, les fiches par leur texte. Aussi depuis l'en-tête, ⌘K / Ctrl K. |
+| `/recherche` | tous | La recherche globale : les notions par leur titre, les fiches par leur texte. Aussi depuis la loupe de l'en-tête, ou ⌘K / Ctrl K. |
 | `/exercices` | tous | Tous les exercices de la banque, filtrables par niveau et par domaine. |
 | `/quiz` | tous | Le second onglet de la page Exercices : la liste de ses quiz, par jour, et « Nouveau quiz ». Un visiteur y est invité à créer un compte ou à essayer le mode découverte. |
 | `/exercice/:questionId` | tous | Un exercice : une question de la banque, son énoncé, son corrigé et ses notions. |

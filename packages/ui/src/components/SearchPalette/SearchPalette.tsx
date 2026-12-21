@@ -4,11 +4,9 @@ import {
   useId,
   useRef,
   useState,
-  type ButtonHTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  type Ref,
 } from "react";
 import { useLinkComponent } from "../../provider/LinkProvider.tsx";
 import { cx } from "../../utils/cx.ts";
@@ -202,32 +200,5 @@ export function SearchPalette({
         )}
       </div>
     </dialog>
-  );
-}
-
-export type SearchButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> & {
-  /** The text in the button, and its name for screen readers ("Rechercher"). */
-  label: string;
-  /** The keyboard shortcut, as shown ("⌘K", "Ctrl K"); hidden when the button is reduced to its icon. */
-  shortcut?: string;
-  ref?: Ref<HTMLButtonElement>;
-};
-
-/**
- * What opens the palette, in the header: a button drawn like a field, with the shortcut. On a
- * narrower window, the icon alone, on a 44 px target. Spread the shortcut in `aria-keyshortcuts` too.
- */
-export function SearchButton({ label, shortcut, type = "button", className, ...rest }: SearchButtonProps) {
-  // The visible label names the button: reduced to its icon, the label is only hidden from sight.
-  return (
-    <button type={type} className={cx(styles.button, className)} {...rest}>
-      <Search size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span className={styles.buttonLabel}>{label}</span>
-      {shortcut && (
-        <kbd className={styles.shortcut} aria-hidden="true">
-          {shortcut}
-        </kbd>
-      )}
-    </button>
   );
 }

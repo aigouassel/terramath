@@ -3,7 +3,9 @@ import { expect, within } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { Link } from "../Link/Link.tsx";
 import { Tag } from "../Tag/Tag.tsx";
-import { SearchButton, SearchPalette, type SearchGroup } from "./SearchPalette.tsx";
+import { Search } from "lucide-react";
+import { IconButton } from "../IconButton/IconButton.tsx";
+import { SearchPalette, type SearchGroup } from "./SearchPalette.tsx";
 
 const meta = preview.meta({
   title: "Composants/SearchPalette",
@@ -12,7 +14,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Une recherche dans une fenêtre modale (`<dialog>` natif) : le champ en haut, les propositions dessous, par groupe. Le champ est une combobox ARIA : les flèches parcourent les propositions sans quitter le champ, Entrée suit celle choisie, ou appelle `onSubmit` (la page de tous les résultats) quand aucune ne l’est. Échap ou un clic sur le fond la ferment. Chaque proposition est un lien de l’app (`LinkProvider`) : la palette ne connaît pas le routeur, ni ce qu’on cherche. `status` dit ce qui remplace les propositions (aucun résultat, une erreur), annoncé aux lecteurs d’écran. `SearchButton` l’ouvre depuis l’en-tête : dessiné comme un champ, avec le raccourci ; réduit à l’icône dans une fenêtre étroite.",
+          "Une recherche dans une fenêtre modale (`<dialog>` natif) : le champ en haut, les propositions dessous, par groupe. Le champ est une combobox ARIA : les flèches parcourent les propositions sans quitter le champ, Entrée suit celle choisie, ou appelle `onSubmit` (la page de tous les résultats) quand aucune ne l’est. Échap ou un clic sur le fond la ferment. Chaque proposition est un lien de l’app (`LinkProvider`) : la palette ne connaît pas le routeur, ni ce qu’on cherche. `status` dit ce qui remplace les propositions (aucun résultat, une erreur), annoncé aux lecteurs d’écran. Dans l’en-tête, une loupe (`IconButton`) l’ouvre.",
       },
       // A modal blocks the page it opens in: in Docs, each story gets its own iframe.
       story: { inline: false, height: "560px" },
@@ -43,7 +45,12 @@ function Demo({ initialQuery, groups, loading, status }: { initialQuery: string;
   const [query, setQuery] = useState(initialQuery);
   return (
     <>
-      <SearchButton label="Rechercher" shortcut="⌘K" aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)} />
+      <IconButton
+        aria-label="Rechercher"
+        aria-keyshortcuts="Meta+K Control+K"
+        icon={<Search size={20} strokeWidth={1.75} aria-hidden="true" />}
+        onClick={() => setOpen(true)}
+      />
       <SearchPalette
         open={open}
         onClose={() => setOpen(false)}
@@ -104,10 +111,4 @@ export const Loading = meta.story({
 export const NoResult = meta.story({
   name: "Aucun résultat",
   render: () => <Demo initialQuery="zorglub" groups={[]} status="Aucune notion ni fiche ne contient « zorglub »." />,
-});
-
-export const Button = meta.story({
-  name: "Bouton d’ouverture",
-  render: () => <SearchButton label="Rechercher" shortcut="⌘K" aria-keyshortcuts="Meta+K Control+K" />,
-  parameters: { docs: { story: { inline: true } } },
 });
