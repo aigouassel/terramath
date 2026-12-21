@@ -1,7 +1,7 @@
 # La recherche
 
-> **Statut : en construction** ([#126](https://github.com/aigouassel/terramath/issues/126)). Le moteur est en
-> base ; la route et l'interface (le champ de l'en-tête, la page `/recherche`) viennent ensuite.
+> **Statut : en construction** ([#126](https://github.com/aigouassel/terramath/issues/126)). Le moteur et la
+> route existent ; l'interface (le champ de l'en-tête, la page `/recherche`) vient ensuite.
 
 Une recherche, accessible depuis toutes les pages, trouve les **notions** par leur titre (les 418, avec ou sans
 fiche) et les **fiches** de cours et de méthode par leur texte. Comme la carte et les fiches, elle est publique :
@@ -29,6 +29,21 @@ elle ne demande pas de compte.
   étapes…), sa place, et son intitulé s'il en a un (« Théorème de Cauchy-Schwarz »). Quand aucun élément ne
   contient tous les mots à lui seul (ils sont répartis dans la fiche), la fiche est trouvée sans élément.
 - On ne montre pas d'extrait du texte : couper un énoncé au milieu d'une formule LaTeX casserait son rendu.
+
+## La route
+
+`GET /api/search?q=…&limit=…`, publique, sans jeton. Contrat : `packages/sdk/src/search.ts`.
+
+- `q` : le texte tapé, 200 caractères au plus. `limit` : le nombre maximal de notions, et de fiches, voulues
+  (20 par défaut, de 1 à 50).
+- Réponse (`SearchResults`) : `notions`, chacune comme sur la carte (`slug`, `domain`, `level`, `title`), et
+  `sheets`, chacune avec son `id`, son `kind`, sa notion et `match`, l'élément trouvé : `section` (une partie de
+  `SHEET_SECTIONS` : `intro`, `definitions`, `theorems`, `examples`, `goal`, `whenToUse`, `steps`, `pitfalls`,
+  `workedExample`), `index` (sa place dans une partie en liste, à partir de 0, sinon `null`) et `heading` (son
+  intitulé, ou `null`) ; `match` vaut `null` quand les mots sont répartis dans la fiche.
+- Un `q` absent ou trop long, un `limit` qui n'est pas un entier de 1 à 50 : `400 { "error": "invalid_search_query" }`.
+  Un `q` sans mot à chercher n'est pas une erreur : la réponse est vide.
+- Comme la banque change peu, un navigateur garde une réponse 5 minutes (`Cache-Control: public, max-age=300`).
 
 ## Le moteur
 

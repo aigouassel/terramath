@@ -3,7 +3,7 @@
 Le **contrat** entre le front et l'API : tout ce qui traverse le réseau (corps de requête, réponse, codes
 d'erreur) est un schéma [Zod](https://zod.dev) de ce package, avec le type qui en est déduit.
 
-- Un fichier par sujet dans `src/` : `quiz.ts`, `notion.ts`, `sheet.ts`, `student.ts`, `usage.ts`,
+- Un fichier par sujet dans `src/` : `quiz.ts`, `notion.ts`, `sheet.ts`, `search.ts`, `student.ts`, `usage.ts`,
   `anthropic-key.ts`, `discovery.ts`, et pour la fonction Neon `workshop.ts` ([atelier de questions](../../docs/question-workshop.md))
   et `sheet-workshop.ts` ([atelier de fiches](../../docs/sheet-workshop.md)).
 - Il **réexporte le vocabulaire du domaine** (niveaux, domaines, notes…) : le front n'importe que

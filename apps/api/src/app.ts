@@ -16,6 +16,9 @@ import {
   NOTION_ERRORS,
   NotionSlug,
   QUIZ_ERRORS,
+  SEARCH_ERRORS,
+  SearchParams,
+  type SearchResults,
   SHEET_ERRORS,
   SheetId,
   QuizId,
@@ -69,7 +72,18 @@ import {
   type TutoringJob,
   type TutoringRefusal,
 } from "@terramath/domain/quiz";
-import { listLibrary, NotionSlug as NotionSlugValue, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
+import {
+  listLibrary,
+  NotionSlug as NotionSlugValue,
+  searchStudy,
+  type Notion,
+  type NotionGraph,
+  type NotionNeighbourhood,
+  type Sheet,
+  type SheetHit,
+  type SheetSummary,
+  type StudySearchResults,
+} from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
@@ -84,7 +98,7 @@ import {
   DrizzleTutoringRepository,
   slugOf,
 } from "@terramath/db/quiz";
-import { DrizzleNotionRepository, DrizzleSheetRepository, DrizzleStudentRepository } from "@terramath/db/study";
+import { DrizzleNotionRepository, DrizzleSearchRepository, DrizzleSheetRepository, DrizzleStudentRepository } from "@terramath/db/study";
 
 export type AppDeps = {
   db: Db;
@@ -109,6 +123,7 @@ export function createApp(deps: AppDeps) {
   // The study context's repositories, on the app's database.
   const notions = new DrizzleNotionRepository(deps.db);
   const sheets = new DrizzleSheetRepository(deps.db);
+  const search = new DrizzleSearchRepository(deps.db);
   const students = new DrizzleStudentRepository(deps.db);
   // The quiz context's.
   const quizzes = new DrizzleQuizRepository(deps.db);
@@ -182,6 +197,15 @@ export function createApp(deps: AppDeps) {
     if (!found) return c.json({ error: SHEET_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
     return c.json(sheetOut(found));
+  });
+
+  // The search, public (docs/search.md): notions by their title, verified sheets by their text.
+  // It reads the bank, which changes little: a browser may keep an answer a few minutes.
+  app.get("/search", async (c) => {
+    const params = SearchParams.safeParse({ q: c.req.query("q"), limit: c.req.query("limit") });
+    if (!params.success) return c.json({ error: SEARCH_ERRORS.invalidQuery }, 400);
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json(searchOut(await searchStudy(search, params.data.q, params.data.limit)));
   });
 
   // A user's first authenticated request creates their profile, and enrolls them as a student.
@@ -484,6 +508,14 @@ function neighbourhoodOut(detail: NotionNeighbourhood): NotionDetail {
 /** The library as the API shows it: each sheet's kind and notion, not its content. */
 function libraryOut(summaries: SheetSummary[]): SheetLibrary["sheets"] {
   return summaries.map(({ id, kind, notion }) => ({ id, kind, notion: notionOut(notion) }));
+}
+
+/** What a search found, as the API shows it: notions, and sheets with the item that holds the words. */
+function searchOut(results: StudySearchResults): SearchResults {
+  return {
+    notions: results.notions.map(notionOut),
+    sheets: results.sheets.map(({ id, kind, notion, match }: SheetHit) => ({ id, kind, notion: notionOut(notion), match })),
+  };
 }
 
 /** A sheet as the API shows it: its notion and its content. The owner stays inside the domain. */

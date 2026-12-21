@@ -13,7 +13,7 @@ src/app.ts             les routes, montées sur leurs dépendances (AppDeps)
 src/index.ts           le démarrage : branche Claude et les repositories, sert le front en prod
 src/auth.ts            vérification du JWT de session
 src/byok/              la clé Anthropic de l'utilisateur, chiffrée
-src/student/ notions/ sheets/ quiz/ generation/ discovery/ tutoring/   une famille de routes par dossier
+src/student/ notions/ sheets/ search/ quiz/ generation/ discovery/ tutoring/   une famille de routes par dossier
 src/db/                client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
 test/                  de quoi tester : app, base, jetons
 ```

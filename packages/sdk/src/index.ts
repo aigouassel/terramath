@@ -11,3 +11,4 @@ export * from "./tutoring.ts";
 export * from "./api-error.ts";
 export * from "./sheet-workshop.ts";
 export * from "./workshop.ts";
+export * from "./search.ts";
